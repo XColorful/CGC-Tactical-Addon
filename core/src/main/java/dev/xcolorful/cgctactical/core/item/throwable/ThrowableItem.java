@@ -13,6 +13,7 @@ import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInsta
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
@@ -62,6 +63,24 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
 
         return InteractionResultHolder.consume(throwableItem);
     }
+    @Override
+    public void onUseTick(@NotNull Level level,
+                          @NotNull LivingEntity livingEntity, @NotNull ItemStack throwableItem,
+                          int ticksRemaining) {
+        // TODO IThrowableRuntime
+    }
+    @Override
+    public void releaseUsing(@NotNull ItemStack throwableItem,
+                             @NotNull Level level,
+                             @NotNull LivingEntity livingEntity,
+                             int remainingTime) {
+        // TODO IThrowableRuntime
+    }
+
+    @Override
+    public int getUseDuration(@NotNull ItemStack throwableItem) {
+        return 20 * 999;
+    }
 
     /**
      * 获取供客户端使用的 Tooltip 信息
@@ -69,5 +88,10 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     @Override
     public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack throwableItem) {
         return Optional.ofNullable(ThrowableTooltip.fromItem(throwableItem));
+    }
+
+    @Override
+    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack throwableItem) {
+        return UseAnim.BOW;
     }
 }
