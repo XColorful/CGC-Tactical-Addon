@@ -93,6 +93,18 @@
 - Network：数据同步
 	- SyncDataType：同步的数据包POJO类型
 
+### 投掷物
+> _./core/throwable_
+
+[投掷物框架](./throwable/throwable-framework.md)
+- [ThrowableManager](./throwable/throwable-manager.md)：投掷物管理器（全能易用门面）
+
+🤔深度定制投掷物：[注册投掷物管理器组](./throwable/register-throwable-manager-group.md)
+- Impact：投掷物作用
+	- [ThrowableImpactManager](./throwable/impact/throwable-impact-manager.md)：投掷物作用管理器
+- Process：投掷物进程
+	- [ThrowableProcessManager](./throwable/process/throwable-process-manager.md)：投掷物进程管理器
+
 ### 工具
 > _./core/util_
 
@@ -197,6 +209,18 @@ Module division based on the `dev.xcolorful.cgctactical.core` top-level package
 	- Data: Datapack POJO object
 - Network: Data sync
 	- SyncDataType: The type of synced datapack POJO
+
+### Throwable
+> _./core/throwable_
+
+[Throwable Framework](./throwable/throwable-framework.md#English)
+- [ThrowableManager](./throwable/throwable-manager.md#English): Throwable manager (almighty easy-to-use facade)
+
+🤔Deeply customized throwable: [Register ThrowableManagerGroup](./throwable/register-throwable-manager-group.md)
+- Impact:
+	- [ThrowableImpactManager](./throwable/impact/throwable-impact-manager.md#English): Throwable impact manager
+- Process:
+	- [ThrowableProcessManager](./throwable/process/throwable-process-manager.md#English): Throwable process manager
 
 ### Utility
 > _./core/util_

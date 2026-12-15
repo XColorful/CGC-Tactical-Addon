@@ -16,6 +16,15 @@ public interface ThrowableDataAccessor extends TacticalDataAccessor, IThrowableD
     // --------IThrowableDataAccess--------
 
     @Override
+    default @Nullable String getManagerGroupTag(ItemStack throwableItem) {
+        return NBTUtils.getString(throwableItem, ThrowableProperty.MANAGER_GROUP.getTagName());
+    }
+    @Override
+    default void setManagerGroupTag(ItemStack throwableItem, String managerGroupTag) {
+        NBTUtils.setString(throwableItem, ThrowableProperty.MANAGER_GROUP.getTagName(), managerGroupTag);
+    }
+
+    @Override
     default @NotNull ResourceLocation getThrowableLocation(ItemStack throwableItem) {
         var throwableLocation = NBTUtils.getResourceLocation(throwableItem, ThrowableProperty.THROWABLE_LOCATION.getTagName());
         return throwableLocation != null ? throwableLocation : ResourceTag.NULL_LOCATION;

@@ -94,4 +94,10 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     public @NotNull UseAnim getUseAnimation(@NotNull ItemStack throwableItem) {
         return UseAnim.BOW;
     }
+
+    // --------IThrowableRuntime--------
+
+    // ----IThrowableImpactRuntime----
+
+    // ----IThrowableProcessRuntime----
 }
