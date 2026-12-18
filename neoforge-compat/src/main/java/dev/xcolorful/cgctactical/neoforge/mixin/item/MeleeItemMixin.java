@@ -35,6 +35,8 @@ public abstract class MeleeItemMixin extends Item {
         super(properties);
     }
 
+    // --------IItemExtension--------
+
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack meleeItem) {
         MeleeItem _this = (MeleeItem) (Object) this;
