@@ -10,6 +10,9 @@ import java.util.function.BiFunction;
 
 public enum ThrowableProperty implements ResourceTag {
     // IThrowableDataAccess
+    MANAGER_GROUP(ThrowablePropertyTag.MANAGER_GROUP,
+            IThrowableDataAccess::getManagerGroupTag,
+            IThrowableDataAccess::setManagerGroupTag),
     THROWABLE_LOCATION(ThrowablePropertyTag.THROWABLE_LOCATION,
             IThrowableDataAccess::getThrowableLocation,
             IThrowableDataAccess::setThrowableLocation),

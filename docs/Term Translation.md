@@ -34,3 +34,24 @@
  * @see dev.xcolorful.cgctactical.core.api.melee.physics
  */
 ```
+
+### Throwable
+
+- Throwable Manager Group：投掷物管理器组
+```java
+/**
+ * {@link dev.xcolorful.cgctactical.core.api.throwable.ThrowableManagerGroup}
+ */
+```
+- Throwable Impact：投掷物作用
+```java
+/**
+ * @see dev.xcolorful.cgctactical.core.api.melee.attack
+ */
+```
+- Throwable Process：投掷物进程
+```java
+/**
+ * @see dev.xcolorful.cgctactical.core.api.melee.physics
+ */
+```
