@@ -84,7 +84,7 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     }
 
     @Override
-    public int getUseDuration(@NotNull ItemStack throwableItem) {
+    public int getUseDuration(@NotNull ItemStack throwableItem, @NotNull LivingEntity livingEntity) {
         return 20 * 999;
     }
 
