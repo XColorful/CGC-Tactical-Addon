@@ -12,6 +12,9 @@ import org.jetbrains.annotations.Nullable;
 public interface IThrowableDataAccess extends IThrowableStateAccess,
         _IThrowablePropertyAccess {
 
+    @Nullable String getManagerGroupTag(ItemStack throwableItem);
+    void setManagerGroupTag(ItemStack throwableItem, String managerGroupTag);
+
     /**
      * 获取近战资源位置，如不存在则返回 {@link ResourceTag#NULL_LOCATION}
      */
@@ -22,6 +25,8 @@ public interface IThrowableDataAccess extends IThrowableStateAccess,
      */
     @NotNull ResourceLocation getThrowableDisplayLocation(ItemStack throwableItem);
     void setThrowableDisplayLocation(ItemStack throwableItem, ResourceLocation throwableDisplayLocation);
+
+    int getThrowableMaxStackSize(ItemStack throwableItem);
 
     // --------Deprecated--------
 
