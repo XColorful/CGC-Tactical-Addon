@@ -1,7 +1,7 @@
 package dev.xcolorful.cgctactical.forge.mixin.item;
 
-import dev.xcolorful.cgctactical.core.api.item.IThrowable;
-import dev.xcolorful.cgctactical.core.api.item.throwable.IThrowableGetter;
+import dev.xcolorful.cgctactical.core.api.item.ITacticalItem;
+import dev.xcolorful.cgctactical.core.api.item.tactical.ITacticalItemGetter;
 import dev.xcolorful.cgctactical.core.item.throwable.ThrowableItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +19,9 @@ public abstract class ThrowableItemMixin extends Item {
 
     @Override
     public int getMaxStackSize(ItemStack throwableItem) {
-        @Nullable IThrowable iThrowable = IThrowableGetter.fromItemStack(throwableItem);
-        if (iThrowable == null) return super.getMaxStackSize(throwableItem);
+        @Nullable ITacticalItem iTacticalItem = ITacticalItemGetter.fromItemStack(throwableItem);
+        if (iTacticalItem == null) return super.getMaxStackSize(throwableItem);
 
-        return iThrowable.getThrowableMaxStackSize(throwableItem);
+        return iTacticalItem.getTacticalMaxStackSize(throwableItem);
     }
 }
