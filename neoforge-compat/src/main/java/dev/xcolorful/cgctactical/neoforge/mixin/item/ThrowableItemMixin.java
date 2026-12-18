@@ -17,10 +17,11 @@ public abstract class ThrowableItemMixin extends Item {
 
     // --------IItemExtension--------
 
-    @Override
+    @Deprecated(since = "1.21.1neoforge")
+//    @Override
     public int getMaxStackSize(ItemStack throwableItem) {
         @Nullable ITacticalItem iTacticalItem = ITacticalItemGetter.fromItemStack(throwableItem);
-        if (iTacticalItem == null) return super.getMaxStackSize(throwableItem);
+        if (iTacticalItem == null) return 1;
 
         return iTacticalItem.getTacticalMaxStackSize(throwableItem);
     }
