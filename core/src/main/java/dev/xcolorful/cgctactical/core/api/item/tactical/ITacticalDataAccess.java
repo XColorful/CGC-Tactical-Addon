@@ -23,6 +23,10 @@ public interface ITacticalDataAccess extends _ITacticalPropertyAccess {
     int getDrawTime(ItemStack tacticalItem);
     int getPutAwayTime(ItemStack tacticalItem);
 
+    default int getTacticalMaxStackSize(ItemStack tacticalItem) {
+        return 1;
+    }
+
     // --------Deprecated--------
 
     @Deprecated default @Nullable ResourceLocation getCoolDownId(ItemStack tacticalItem) {
