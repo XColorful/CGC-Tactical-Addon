@@ -5,7 +5,7 @@ import dev.xcolorful.cgctactical.core.api.entity.ILivingCombatant;
 import dev.xcolorful.cgctactical.core.api.item.tactical.TacticalAction;
 import dev.xcolorful.cgctactical.core.entity.combatant.*;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -88,7 +88,7 @@ public abstract class LivingEntityMixin extends Entity implements ILivingCombata
     }
 
     @Override
-    public void cgctactical$setItemCooldown(ResourceLocation cooldownLocation, int cooldown) {
+    public void cgctactical$setItemCooldown(Identifier cooldownLocation, int cooldown) {
         this.cgctactical$cooldown.setItemCooldown(cooldownLocation, cooldown);
     }
 }
