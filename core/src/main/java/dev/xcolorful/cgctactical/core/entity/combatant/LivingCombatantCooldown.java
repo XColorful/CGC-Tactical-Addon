@@ -8,7 +8,7 @@ import dev.xcolorful.cgctactical.core.developer.PlannedRefactor;
 import dev.xcolorful.cgctactical.core.network.message.combatant.S2CMessageCombatantItemCooldown;
 import dev.xcolorful.cgctactical.core.network.message.combatant.S2CMessageCombatantMelee_reset;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +20,7 @@ import java.util.Map;
 
 public final class LivingCombatantCooldown extends LivingCombatantAspect {
 
-    private final Map<ResourceLocation, _ItemCooldown> itemCooldown = new HashMap<>();
+    private final Map<Identifier, _ItemCooldown> itemCooldown = new HashMap<>();
 
     public LivingCombatantCooldown(LivingEntity livingCombatant, CombatantProperty combatantProperty) {
         super(livingCombatant, combatantProperty);
@@ -51,7 +51,7 @@ public final class LivingCombatantCooldown extends LivingCombatantAspect {
         return itemCooldown.getCooldownRemainPercent(partialTick);
     }
 
-    public void setItemCooldown(ResourceLocation cooldownLocation, int cooldown) {
+    public void setItemCooldown(Identifier cooldownLocation, int cooldown) {
         if (cooldown == 0) {
             this.itemCooldown.remove(cooldownLocation);
             if (PlannedRefactor.ITEM_COOLDOWN_FINISH_EVENT) {}

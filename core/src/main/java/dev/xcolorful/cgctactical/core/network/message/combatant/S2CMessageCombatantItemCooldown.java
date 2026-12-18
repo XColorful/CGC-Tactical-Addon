@@ -7,11 +7,11 @@ import dev.xcolorful.customgun.core.api.network.MessageDirection;
 import dev.xcolorful.customgun.core.api.network.message.IMessage;
 import dev.xcolorful.customgun.core.util.NetworkUtils;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.Consumer;
 
-public record S2CMessageCombatantItemCooldown(ResourceLocation cooldownLocation,
+public record S2CMessageCombatantItemCooldown(Identifier cooldownLocation,
                                               int cooldown)
         implements IMessage<S2CMessageCombatantItemCooldown> {
 
