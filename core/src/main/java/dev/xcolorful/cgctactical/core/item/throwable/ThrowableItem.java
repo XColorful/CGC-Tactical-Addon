@@ -14,13 +14,13 @@ import dev.xcolorful.cgctactical.core.resource.data.index.ThrowableIndex;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,11 +49,11 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level,
-                                                           @NotNull Player player,
-                                                           @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(@NotNull Level level,
+                                          @NotNull Player player,
+                                          @NotNull InteractionHand hand) {
         if (hand == InteractionHand.OFF_HAND) {
-            return InteractionResultHolder.fail(player.getItemInHand(hand));
+            return InteractionResult.FAIL;
         }
 
         ItemStack throwableItem = player.getItemInHand(hand);
@@ -63,7 +63,7 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
             player.startUsingItem(hand);
         }
 
-        return InteractionResultHolder.consume(throwableItem);
+        return InteractionResult.CONSUME;
     }
     @Override
     public void onUseTick(@NotNull Level level,
@@ -74,13 +74,14 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
                 this, throwableItem, iLivingCombatant, livingEntity);
     }
     @Override
-    public void releaseUsing(@NotNull ItemStack throwableItem,
-                             @NotNull Level level,
-                             @NotNull LivingEntity livingEntity,
-                             int remainingTime) {
+    public boolean releaseUsing(@NotNull ItemStack throwableItem,
+                                @NotNull Level level,
+                                @NotNull LivingEntity livingEntity,
+                                int remainingTime) {
         ILivingCombatant iLivingCombatant = ILivingCombatantGetter.cgctactical$fromLivingEntity(livingEntity);
         this.releaseUsing(iLivingCombatant.cgctactical$getCombatantProperty(),
                 this, throwableItem, iLivingCombatant, livingEntity);
+        return true;
     }
 
     @Override
@@ -97,8 +98,8 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     }
 
     @Override
-    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack throwableItem) {
-        return UseAnim.BOW;
+    public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack throwableItem) {
+        return ItemUseAnimation.BOW;
     }
 
     // --------IThrowableRuntime--------
