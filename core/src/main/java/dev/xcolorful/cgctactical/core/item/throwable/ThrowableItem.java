@@ -1,5 +1,7 @@
 package dev.xcolorful.cgctactical.core.item.throwable;
 
+import dev.xcolorful.cgctactical.CgcTactical;
+import dev.xcolorful.cgctactical.core.api.entity.CombatantProperty;
 import dev.xcolorful.cgctactical.core.api.entity.ILivingCombatant;
 import dev.xcolorful.cgctactical.core.api.entity.combatant.ILivingCombatantGetter;
 import dev.xcolorful.cgctactical.core.api.item.IThrowable;
@@ -67,14 +69,18 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     public void onUseTick(@NotNull Level level,
                           @NotNull LivingEntity livingEntity, @NotNull ItemStack throwableItem,
                           int ticksRemaining) {
-        // TODO IThrowableRuntime
+        ILivingCombatant iLivingCombatant = ILivingCombatantGetter.cgctactical$fromLivingEntity(livingEntity);
+        this.tickUse(iLivingCombatant.cgctactical$getCombatantProperty(),
+                this, throwableItem, iLivingCombatant, livingEntity);
     }
     @Override
     public void releaseUsing(@NotNull ItemStack throwableItem,
                              @NotNull Level level,
                              @NotNull LivingEntity livingEntity,
                              int remainingTime) {
-        // TODO IThrowableRuntime
+        ILivingCombatant iLivingCombatant = ILivingCombatantGetter.cgctactical$fromLivingEntity(livingEntity);
+        this.releaseUsing(iLivingCombatant.cgctactical$getCombatantProperty(),
+                this, throwableItem, iLivingCombatant, livingEntity);
     }
 
     @Override
@@ -98,6 +104,20 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     // --------IThrowableRuntime--------
 
     // ----IThrowableImpactRuntime----
-
+    @Override public void releaseUsing(CombatantProperty combatantProperty, @NotNull IThrowable iThrowable, @NotNull ItemStack throwableItem, ILivingCombatant iLivingCombatant, LivingEntity livingCombatant) {
+        CgcTactical.getThrowableManager().getManagerGroup(this.getManagerGroupTag(throwableItem))
+                .throwableImpactManager()
+                .releaseUsing(combatantProperty, iThrowable, throwableItem, iLivingCombatant, livingCombatant);
+    }
+    @Override public void throwItem(CombatantProperty combatantProperty, @NotNull IThrowable iThrowable, @NotNull ItemStack throwableItem, ILivingCombatant iLivingCombatant, LivingEntity livingCombatant) {
+        CgcTactical.getThrowableManager().getManagerGroup(this.getManagerGroupTag(throwableItem))
+                .throwableImpactManager()
+                .throwItem(combatantProperty, iThrowable, throwableItem, iLivingCombatant, livingCombatant);
+    }
     // ----IThrowableProcessRuntime----
+    @Override public void tickUse(CombatantProperty combatantProperty, @NotNull IThrowable iThrowable, @NotNull ItemStack throwableItem, ILivingCombatant iLivingCombatant, LivingEntity livingCombatant) {
+        CgcTactical.getThrowableManager().getManagerGroup(this.getManagerGroupTag(throwableItem))
+                .throwableProcessManager()
+                .tickUse(combatantProperty, iThrowable, throwableItem, iLivingCombatant, livingCombatant);
+    }
 }
