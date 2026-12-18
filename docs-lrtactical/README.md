@@ -11,7 +11,7 @@
 > 💡前往[架构总览](/docs-lrtactical/architecture/Home.md)
 
 ## 迁移映射
-> 🔄前往[Migration Mapping](/docs-tacz/Migration%20Mapping.md)
+> 🔄前往[Migration Mapping](/docs-lrtactical/Migration%20Mapping.md)
 
 # English
 
