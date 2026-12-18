@@ -2,7 +2,7 @@ package dev.xcolorful.cgctactical.core.api.entity.combatant;
 
 import dev.xcolorful.cgctactical.core.api.entity.ILivingCombatant;
 import dev.xcolorful.cgctactical.core.api.item.ITacticalItem;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,5 +34,5 @@ public interface ICombatantState {
     /**
      * 设置物品冷却
      */
-    void cgctactical$setItemCooldown(ResourceLocation cooldownLocation, int cooldown);
+    void cgctactical$setItemCooldown(Identifier cooldownLocation, int cooldown);
 }
