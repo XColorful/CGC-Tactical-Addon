@@ -2,13 +2,16 @@ package dev.xcolorful.cgctactical;
 
 import com.mojang.logging.LogUtils;
 import dev.xcolorful.cgctactical.core.api.melee.IMeleeManager;
+import dev.xcolorful.cgctactical.core.api.throwable.IThrowableManager;
 import dev.xcolorful.cgctactical.core.event.custom.CoreEventHandlers;
 import dev.xcolorful.cgctactical.core.init.ModConfig;
 import dev.xcolorful.cgctactical.core.melee.MeleeManager;
 import dev.xcolorful.cgctactical.core.network.NetworkHandler;
+import dev.xcolorful.cgctactical.core.throwable.ThrowableManager;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.common.McSide;
 import dev.xcolorful.customgun.core.api.network.INetworkAdapter;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
 public class CgcTactical {
@@ -30,6 +33,7 @@ public class CgcTactical {
         ModConfig.init();
 
         meleeManager = MeleeManager.INSTANCE;
+        throwableManager = ThrowableManager.INSTANCE;
 
         CoreEventHandlers.registerAll(CustomGun.getEventRegister());
 
@@ -43,5 +47,20 @@ public class CgcTactical {
     private static IMeleeManager meleeManager;
     public static IMeleeManager getMeleeManager() {
         return CgcTactical.meleeManager;
+    }
+    private static IThrowableManager throwableManager;
+    public static IThrowableManager getThrowableManager() {
+        return CgcTactical.throwableManager;
+    }
+    /**
+     * @deprecated 除非需要深度定制, 否则不应该调用
+     */
+    @Deprecated(forRemoval = false)
+    public static void setMeleeManager(@NotNull IMeleeManager meleeManager) {
+        CgcTactical.meleeManager = meleeManager;
+    }
+    @Deprecated(forRemoval = false)
+    public static void setThrowableManager(@NotNull IThrowableManager throwableManager) {
+        CgcTactical.throwableManager = throwableManager;
     }
 }
