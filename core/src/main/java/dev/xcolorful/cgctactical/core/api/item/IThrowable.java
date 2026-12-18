@@ -40,4 +40,11 @@ public interface IThrowable extends IThrowableRuntime,
     default void setPojoDisplayLocation(ItemStack gunItem, ResourceLocation throwableDisplayLocation) {
         this.setThrowableDisplayLocation(gunItem, throwableDisplayLocation);
     }
+
+    // --------ITacticalDataAccess--------
+
+    @Override
+    default int getTacticalMaxStackSize(ItemStack throwableItem) {
+        return this.getThrowableMaxStackSize(throwableItem);
+    }
 }
