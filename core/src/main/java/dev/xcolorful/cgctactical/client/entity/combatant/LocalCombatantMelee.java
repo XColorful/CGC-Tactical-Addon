@@ -15,10 +15,10 @@ import dev.xcolorful.cgctactical.core.network.message.combatant.C2SMessageCombat
 import dev.xcolorful.cgctactical.core.network.message.combatant.C2SMessageCombatantMelee_prepare;
 import dev.xcolorful.cgctactical.core.resource.data.data.melee.attack.info._MeleeMovement;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
+import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
