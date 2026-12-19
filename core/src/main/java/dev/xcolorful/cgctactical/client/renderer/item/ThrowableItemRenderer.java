@@ -13,6 +13,7 @@ import dev.xcolorful.customgun.client.animation.statemachine.LuaAnimStateMachine
 import dev.xcolorful.customgun.client.api.animation.statemachine.GunAnimationState;
 import dev.xcolorful.customgun.client.api.event.render.BeforeRenderHandEvent;
 import dev.xcolorful.customgun.client.api.renderer.KeepingItemRenderer;
+import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompat;
 import dev.xcolorful.customgun.client.model.bedrock.SlotModel;
 import dev.xcolorful.customgun.client.renderer.item.AnimateGeoItemRenderer;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 /**
  * 投掷物渲染
@@ -157,6 +159,13 @@ public class ThrowableItemRenderer extends AnimateGeoItemRenderer<TacticalModelO
                 // 没有模型或材质，渲染黑紫材质以提醒
                 _renderSlotTexture(poseStack, transformType, bufferSource, light, overlay, ClientRenderUtils.getMissingTextureLocation());
             } else {
+                @Nullable Vector3f itemPhysicEntityPosition = null; {
+                    if (transformType == ItemDisplayContext.GROUND) {
+                        // ItemPhysic 会给掉落物叠加 XP(90°) 等旋转；GROUND 定位按原版姿态设计
+                        itemPhysicEntityPosition = ItemPhysicCompat.normalizeGroundPose(poseStack);
+                    }
+                }
+
                 // 非第一人称展示变换的额外基准位置偏移（方块单位），仅整体平移
                 float[] displayOffset = throwableDisplayInstance.getDisplayOffset();
                 poseStack.translate(displayOffset[0], displayOffset[1], displayOffset[2]);
@@ -165,6 +174,11 @@ public class ThrowableItemRenderer extends AnimateGeoItemRenderer<TacticalModelO
                 poseStack.translate(0.5, 1.5f, 0.5);
                 // 基岩版模型是上下颠倒的，需要翻转过来
                 ClientRenderHelper.rotate(poseStack, Axis.ZP.rotationDegrees(180f));
+
+                if (transformType == ItemDisplayContext.GROUND) {
+                    // Blockbench 0 0 0（ground 位置）对齐到掉落物碰撞箱最低点
+                    ItemPhysicCompat.alignGroundNode(poseStack, itemPhysicEntityPosition);
+                }
 
                 RenderType renderType = ClientRenderUtils.RenderType_.entityCutout(modelTextureLocation);
                 ClientRenderHelper.FirstPersonArmHelper.setFirstPersonArmCollector(bufferSource);
