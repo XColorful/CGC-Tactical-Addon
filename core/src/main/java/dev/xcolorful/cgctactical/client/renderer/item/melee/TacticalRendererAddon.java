@@ -3,9 +3,9 @@ package dev.xcolorful.cgctactical.client.renderer.item.melee;
 import dev.xcolorful.customgun.client.model.AnimatedModelObject;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
 import dev.xcolorful.customgun.core.util.MathUtil;
+import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /**

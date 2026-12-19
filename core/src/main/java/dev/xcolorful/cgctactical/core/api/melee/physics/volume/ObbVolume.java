@@ -3,7 +3,7 @@ package dev.xcolorful.cgctactical.core.api.melee.physics.volume;
 import dev.xcolorful.cgctactical.core.api.melee.physics.IHitVolume;
 import dev.xcolorful.cgctactical.core.resource.data.data.melee.attack.info._TargetFilterData;
 import dev.xcolorful.cgctactical.core.util.HitVolumeUtils;
-import net.minecraft.util.Mth;
+import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
