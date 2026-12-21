@@ -6,17 +6,30 @@ import dev.xcolorful.customgun.core.api.common.McSide;
 import dev.xcolorful.customgun.core.api.network.MessageDirection;
 import dev.xcolorful.customgun.core.api.network.message.IMessage;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
 
-public class S2CMessageNearbyExplosion implements IMessage<S2CMessageNearbyExplosion> {
+@dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
+public record S2CMessageNearbyExplosion(float time, float radius, float amplitude, Vec3 position)
+        implements IMessage<S2CMessageNearbyExplosion> {
 
     @Override
     public void encode(FriendlyByteBuf buffer) {
+        buffer.writeFloat(this.time);
+        buffer.writeFloat(this.radius);
+        buffer.writeFloat(this.amplitude);
+        buffer.writeDouble(this.position.x);
+        buffer.writeDouble(this.position.y);
+        buffer.writeDouble(this.position.z);
     }
 
     public static S2CMessageNearbyExplosion decode(FriendlyByteBuf buffer) {
-        return new S2CMessageNearbyExplosion();
+        return new S2CMessageNearbyExplosion(
+                buffer.readFloat(),
+                buffer.readFloat(),
+                buffer.readFloat(),
+                new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()));
     }
 
     @Override
