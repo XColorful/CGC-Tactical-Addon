@@ -49,11 +49,17 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level,
-                                                           @NotNull Player player,
-                                                           @NotNull InteractionHand hand) {
+    public @NotNull InteractionResultHolder<ItemStack> // InteractionResult
+    use(@NotNull Level level,
+        @NotNull Player player,
+        @NotNull InteractionHand hand) {
+
         if (hand == InteractionHand.OFF_HAND) {
+            // [1.20.1, 1.21.4)
             return InteractionResultHolder.fail(player.getItemInHand(hand));
+
+            // [1.21.4, )
+//            return InteractionResult.FAIL;
         }
 
         ItemStack throwableItem = player.getItemInHand(hand);
@@ -63,7 +69,11 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
             player.startUsingItem(hand);
         }
 
+        // [1.20.1, 1.21.4)
         return InteractionResultHolder.consume(throwableItem);
+
+        // [1.21.4, )
+//        return InteractionResult.CONSUME;
     }
     @Override
     public void onUseTick(@NotNull Level level,
@@ -74,13 +84,17 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
                 this, throwableItem, iLivingCombatant, livingEntity);
     }
     @Override
-    public void releaseUsing(@NotNull ItemStack throwableItem,
-                             @NotNull Level level,
-                             @NotNull LivingEntity livingEntity,
-                             int remainingTime) {
+    public void // boolean
+    releaseUsing(@NotNull ItemStack throwableItem,
+                 @NotNull Level level,
+                 @NotNull LivingEntity livingEntity,
+                 int remainingTime) {
         ILivingCombatant iLivingCombatant = ILivingCombatantGetter.cgctactical$fromLivingEntity(livingEntity);
         this.releaseUsing(iLivingCombatant.cgctactical$getCombatantProperty(),
                 this, throwableItem, iLivingCombatant, livingEntity);
+
+        // [1.21.4, )
+//        return true;
     }
 
     @Override
