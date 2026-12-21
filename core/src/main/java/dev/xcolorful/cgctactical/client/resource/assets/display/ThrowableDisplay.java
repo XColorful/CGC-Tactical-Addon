@@ -3,13 +3,16 @@ package dev.xcolorful.cgctactical.client.resource.assets.display;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import dev.xcolorful.cgctactical.core.api.resource.assets.display.ThrowableDisplayTag;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransform;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransforms;
 import dev.xcolorful.customgun.core.util.JsonUtils;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 
 public final class ThrowableDisplay extends _AssetsDisplay<ThrowableDisplay> {
 
-//    private @Nullable Transformation entityTransform; // TODO
+    private @Nullable _ItemTransform entityTransform;
 
     private static final ThrowableDisplay PARSER = new ThrowableDisplay();
     public static ThrowableDisplay fromJson(JsonReader reader) throws IOException {
@@ -27,7 +30,9 @@ public final class ThrowableDisplay extends _AssetsDisplay<ThrowableDisplay> {
                     case ThrowableDisplayTag.SLOT_TEXTURE_LOCATION, ThrowableDisplayTag.SLOT_TEXTURE_LOCATION_OLD1 -> pojo.setSlotTextureLocation(JsonUtils.readResourceLocation(reader));
                     case ThrowableDisplayTag.ANIMATION_LOCATION, ThrowableDisplayTag.ANIMATION_LOCATION_OLD1 -> pojo.setAnimationLocation(JsonUtils.readResourceLocation(reader));
                     case ThrowableDisplayTag.SCRIPT_LOCATION, ThrowableDisplayTag.SCRIPT_LOCATION_OLD1 -> pojo.setScriptLocation(JsonUtils.readResourceLocation(reader));
+                    case ThrowableDisplayTag.ITEM_TRANSFORMS, ThrowableDisplayTag.ITEM_TRANSFORMS_OLD1 -> pojo.setItemTransforms(JsonUtils.read(reader, _ItemTransforms::fromJson));
                     case ThrowableDisplayTag.DISPLAY_OFFSET -> pojo.setDisplayOffset(JsonUtils.readFloatArrayFast(reader, 3));
+                    case ThrowableDisplayTag.ENTITY_TRANSFORM -> pojo.entityTransform = JsonUtils.read(reader, _ItemTransform::fromJson);
                     case ThrowableDisplayTag.SOUNDS -> pojo.setSounds(JsonUtils.readString2ObjectMap(reader, JsonUtils::readResourceLocation));
                     default -> this.readCustomKey(reader, key);
                 }
@@ -52,7 +57,9 @@ public final class ThrowableDisplay extends _AssetsDisplay<ThrowableDisplay> {
             JsonUtils.writeResourceLocation(writer, ThrowableDisplayTag.SLOT_TEXTURE_LOCATION, this.getSlotTextureLocation());
             JsonUtils.writeResourceLocation(writer, ThrowableDisplayTag.ANIMATION_LOCATION, this.getAnimationLocation());
             JsonUtils.writeResourceLocation(writer, ThrowableDisplayTag.SCRIPT_LOCATION, this.getScriptLocation());
+            JsonUtils.write(writer, ThrowableDisplayTag.ITEM_TRANSFORMS, this.getItemTransforms(), _ItemTransforms::toJson);
             JsonUtils.writeFloatArray(writer, ThrowableDisplayTag.DISPLAY_OFFSET, this.getDisplayOffset());
+            JsonUtils.write(writer, ThrowableDisplayTag.ENTITY_TRANSFORM, this.entityTransform, _ItemTransform::toJson);
             JsonUtils.writeString2ObjectMap(writer, ThrowableDisplayTag.SOUNDS, this.getSounds(), JsonUtils::writeResourceLocationValue);
             writeCustomValue(writer);
         }
@@ -68,7 +75,25 @@ public final class ThrowableDisplay extends _AssetsDisplay<ThrowableDisplay> {
         super.validatePojo();
         if (!this.isValid()) return;
 
+        if (this.entityTransform != null) {
+            this.entityTransform.validate();
+            if (!this.entityTransform.isValid()) {
+                this.setValid(false);
+                return;
+            }
+        }
+
         this.setValid(true);
+    }
+
+    @Override
+    protected ThrowableDisplay copyTo(final ThrowableDisplay pojo) {
+        super.copyTo(pojo);
+
+        @Nullable _ItemTransform entityTransform = null; {
+            if (this.entityTransform != null) entityTransform = this.entityTransform.copy();
+        } pojo.setEntityTransform(entityTransform);
+        return pojo;
     }
 
     @Override
@@ -76,6 +101,16 @@ public final class ThrowableDisplay extends _AssetsDisplay<ThrowableDisplay> {
         ThrowableDisplay pojo = copyTo(new ThrowableDisplay());
         pojo.setValid(this.isValid());
         return pojo;
+    }
+
+    // --------Getter & Setter--------
+
+    public @Nullable _ItemTransform getEntityTransform() {
+        return entityTransform;
+    }
+
+    public void setEntityTransform(_ItemTransform entityTransform) {
+        this.entityTransform = entityTransform;
     }
 
     // --------Back compatibility--------
