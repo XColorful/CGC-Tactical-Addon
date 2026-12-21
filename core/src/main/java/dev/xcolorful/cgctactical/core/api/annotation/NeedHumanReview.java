@@ -10,6 +10,10 @@ import java.lang.annotation.Target;
  *     <li>当 {@link PureAiGenerated} 仅对已有代码进行修复时，以全限定名形式添加此标记</li>
  *     <li>添加标记时，放在 {@link PureAiGenerated} 上一行</li>
  * </ul>
+ * 当看到该标注时：
+ * <ul>
+ *     <li>当前状态为开发阶段，尚未发布</li>
+ * </ul>
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface NeedHumanReview {

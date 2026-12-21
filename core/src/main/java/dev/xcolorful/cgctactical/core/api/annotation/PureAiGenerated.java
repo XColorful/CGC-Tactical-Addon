@@ -11,6 +11,12 @@ import java.lang.annotation.Target;
  *     <li>包含此标记的类，不作为标准示范，同构模仿已有 {@link PureAiGenerated} 生成的代码仍然需添加该标记</li>
  *     <li>必须一并添加 {@link NeedHumanReview} </li>
  * </ol>
+ * 当看到该标注时：
+ * <ul>
+ *     <li>默认不作为稳定 API，扩展模组作者需关注后续变更</li>
+ *     <li>移除 {@link NeedHumanReview} 仅表示维护者审查过代码</li>
+ *     <li>仅当维护者视为认可的设计实现时，移除该标记，表示完全浏览</li>
+ * </ul>
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface PureAiGenerated {
