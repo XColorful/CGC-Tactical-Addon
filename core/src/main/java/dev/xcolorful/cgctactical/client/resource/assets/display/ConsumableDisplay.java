@@ -3,6 +3,7 @@ package dev.xcolorful.cgctactical.client.resource.assets.display;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import dev.xcolorful.cgctactical.core.api.resource.assets.display.ConsumableDisplayTag;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransforms;
 import dev.xcolorful.customgun.core.util.JsonUtils;
 
 import java.io.IOException;
@@ -25,6 +26,7 @@ public final class ConsumableDisplay extends _AssetsDisplay<ConsumableDisplay> {
                     case ConsumableDisplayTag.SLOT_TEXTURE_LOCATION, ConsumableDisplayTag.SLOT_TEXTURE_LOCATION_OLD1 -> pojo.setSlotTextureLocation(JsonUtils.readResourceLocation(reader));
                     case ConsumableDisplayTag.ANIMATION_LOCATION, ConsumableDisplayTag.ANIMATION_LOCATION_OLD1 -> pojo.setAnimationLocation(JsonUtils.readResourceLocation(reader));
                     case ConsumableDisplayTag.SCRIPT_LOCATION, ConsumableDisplayTag.SCRIPT_LOCATION_OLD1 -> pojo.setScriptLocation(JsonUtils.readResourceLocation(reader));
+                    case ConsumableDisplayTag.ITEM_TRANSFORMS, ConsumableDisplayTag.ITEM_TRANSFORMS_OLD1 -> pojo.setItemTransforms(JsonUtils.read(reader, _ItemTransforms::fromJson));
                     case ConsumableDisplayTag.DISPLAY_OFFSET -> pojo.setDisplayOffset(JsonUtils.readFloatArrayFast(reader, 3));
                     case ConsumableDisplayTag.SOUNDS -> pojo.setSounds(JsonUtils.readString2ObjectMap(reader, JsonUtils::readResourceLocation));
                     default -> this.readCustomKey(reader, key);
@@ -50,6 +52,7 @@ public final class ConsumableDisplay extends _AssetsDisplay<ConsumableDisplay> {
             JsonUtils.writeResourceLocation(writer, ConsumableDisplayTag.SLOT_TEXTURE_LOCATION, this.getSlotTextureLocation());
             JsonUtils.writeResourceLocation(writer, ConsumableDisplayTag.ANIMATION_LOCATION, this.getAnimationLocation());
             JsonUtils.writeResourceLocation(writer, ConsumableDisplayTag.SCRIPT_LOCATION, this.getScriptLocation());
+            JsonUtils.write(writer, ConsumableDisplayTag.ITEM_TRANSFORMS, this.getItemTransforms(), _ItemTransforms::toJson);
             JsonUtils.writeFloatArray(writer, ConsumableDisplayTag.DISPLAY_OFFSET, this.getDisplayOffset());
             JsonUtils.writeString2ObjectMap(writer, ConsumableDisplayTag.SOUNDS, this.getSounds(), JsonUtils::writeResourceLocationValue);
             writeCustomValue(writer);
