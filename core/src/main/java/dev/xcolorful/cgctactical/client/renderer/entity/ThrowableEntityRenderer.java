@@ -1,0 +1,83 @@
+package dev.xcolorful.cgctactical.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.xcolorful.cgctactical.client.api.resource.ClientResourceApi;
+import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
+import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.cgctactical.client.model.TacticalModelObject;
+import dev.xcolorful.cgctactical.client.resource.instance.assets.ThrowableDisplayInstance;
+import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
+import dev.xcolorful.customgun.client.util.ClientEntityUtils;
+import dev.xcolorful.customgun.client.util.ClientRenderHelper;
+import dev.xcolorful.customgun.client.util.ClientRenderUtils;
+import dev.xcolorful.customgun.core.util.Mth;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+@NeedHumanReview
+@PureAiGenerated
+public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile> {
+
+    public ThrowableEntityRenderer(EntityRendererProvider.Context providerContext) {
+        super(providerContext);
+    }
+
+    @Override
+    public boolean shouldRender(@NotNull ThrowableProjectile throwableProjectile,
+                                @NotNull Frustum frustum,
+                                double camX, double camY, double camZ) {
+        AABB aabb = ClientEntityUtils.getBoundingBoxForCulling(throwableProjectile).inflate(0.5);
+        if (aabb.hasNaN() || aabb.getSize() == 0.0) {
+            aabb = new AABB(throwableProjectile.getX() - 2.0, throwableProjectile.getY() - 2.0, throwableProjectile.getZ() - 2.0,
+                    throwableProjectile.getX() + 2.0, throwableProjectile.getY() + 2.0, throwableProjectile.getZ() + 2.0);
+        }
+        return frustum.isVisible(aabb);
+    }
+
+    @Override
+    public void render(@NotNull ThrowableProjectile throwableProjectile,
+                       float entityYaw, float partialTicks,
+                       @NotNull PoseStack poseStack,
+                       @NotNull MultiBufferSource buffer,
+                       int packedLight) {
+        float entityPitch = Mth.lerp(partialTicks, throwableProjectile.xRotO, throwableProjectile.getXRot());
+
+        @Nullable ThrowableDisplayInstance displayInstance = ClientResourceApi.getThrowableDisplayInstance(throwableProjectile.getThrowableDisplayLocation(throwableProjectile));
+        if (displayInstance == null) return;
+
+        @Nullable TacticalModelObject modelObject = displayInstance.getModelObject();
+        if (modelObject == null) return;
+
+        @Nullable ResourceLocation textureLocation = displayInstance.getTextureLocation();
+        if (textureLocation == null) textureLocation = ClientRenderUtils.getMissingTextureLocation();
+
+        poseStack.pushPose(); {
+            ClientRenderHelper.rotate(poseStack, Axis.YP.rotationDegrees(entityYaw - 180.0F));
+            ClientRenderHelper.rotate(poseStack, Axis.XP.rotationDegrees(entityPitch));
+            poseStack.translate(0, 1.5, 0);
+            poseStack.scale(-1, -1, 1);
+            RenderType renderType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);
+            modelObject.render(poseStack, ItemDisplayContext.GROUND, renderType, packedLight, OverlayTexture.NO_OVERLAY);
+        }
+        poseStack.popPose();
+    }
+
+    @Override
+    public @NotNull ResourceLocation getTextureLocation(@NotNull ThrowableProjectile throwableProjectile) {
+        @Nullable ThrowableDisplayInstance displayInstance = ClientResourceApi.getThrowableDisplayInstance(throwableProjectile.getThrowableDisplayLocation(throwableProjectile));
+        if (displayInstance == null) return ClientRenderUtils.getMissingTextureLocation();
+
+        @Nullable ResourceLocation texture = displayInstance.getTextureLocation();
+        return texture != null ? texture : ClientRenderUtils.getMissingTextureLocation();
+    }
+}
