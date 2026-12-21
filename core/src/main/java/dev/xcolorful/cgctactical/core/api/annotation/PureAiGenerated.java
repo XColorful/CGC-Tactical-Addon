@@ -1,0 +1,17 @@
+package dev.xcolorful.cgctactical.core.api.annotation;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Target;
+
+/**
+ * 完全由 Agent 高度自动化生成的代码的标记
+ * <ol>
+ *     <li>当人工逐步骤指导或干预时，AI 充当“工具”，不属于该标记范围</li>
+ *     <li>仅对新生成的类或方法添加此标记；对已有代码进行修补则不添加</li>
+ *     <li>包含此标记的类，不作为标准示范，同构模仿已有 {@link PureAiGenerated} 生成的代码仍然需添加该标记</li>
+ *     <li>必须一并添加 {@link NeedHumanReview} </li>
+ * </ol>
+ */
+@Target({ElementType.TYPE, ElementType.METHOD})
+public @interface PureAiGenerated {
+}
