@@ -49,10 +49,16 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
     }
 
     @Override
-    public @NotNull InteractionResult use(@NotNull Level level,
-                                          @NotNull Player player,
-                                          @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult
+    use(@NotNull Level level,
+        @NotNull Player player,
+        @NotNull InteractionHand hand) {
+
         if (hand == InteractionHand.OFF_HAND) {
+            // [1.20.1, 1.21.4)
+//            return InteractionResultHolder.fail(player.getItemInHand(hand));
+
+            // [1.21.4, )
             return InteractionResult.FAIL;
         }
 
@@ -63,6 +69,10 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
             player.startUsingItem(hand);
         }
 
+        // [1.20.1, 1.21.4)
+//        return InteractionResultHolder.consume(throwableItem);
+
+        // [1.21.4, )
         return InteractionResult.CONSUME;
     }
     @Override
@@ -74,13 +84,16 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
                 this, throwableItem, iLivingCombatant, livingEntity);
     }
     @Override
-    public boolean releaseUsing(@NotNull ItemStack throwableItem,
-                                @NotNull Level level,
-                                @NotNull LivingEntity livingEntity,
-                                int remainingTime) {
+    public boolean
+    releaseUsing(@NotNull ItemStack throwableItem,
+                 @NotNull Level level,
+                 @NotNull LivingEntity livingEntity,
+                 int remainingTime) {
         ILivingCombatant iLivingCombatant = ILivingCombatantGetter.cgctactical$fromLivingEntity(livingEntity);
         this.releaseUsing(iLivingCombatant.cgctactical$getCombatantProperty(),
                 this, throwableItem, iLivingCombatant, livingEntity);
+
+        // [1.21.4, )
         return true;
     }
 
