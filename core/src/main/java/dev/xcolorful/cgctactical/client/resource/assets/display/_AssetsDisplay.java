@@ -5,6 +5,7 @@ import com.google.gson.stream.JsonWriter;
 import dev.xcolorful.cgctactical.core.api.resource.assets.display.SoundName;
 import dev.xcolorful.cgctactical.core.api.resource.assets.display.SoundNameTag;
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransforms;
 import dev.xcolorful.customgun.client.api.resource.assets.AssetsFolderType;
 import dev.xcolorful.customgun.core.api.minecraft.IMcRegistry;
 import dev.xcolorful.customgun.core.api.resource.FileExtensionType;
@@ -22,7 +23,7 @@ import java.util.Map;
 public abstract class _AssetsDisplay<T extends _AssetsDisplay<T>> extends ResourcePojo<T> {
 
     private @Nullable Identifier modelLocation;
-//    private @Nullable Transformation itemTransforms; // TODO
+    private @Nullable _ItemTransforms itemTransforms;
     private @Nullable Identifier textureLocation;
     private @Nullable Identifier slotTextureLocation;
 
@@ -44,12 +45,23 @@ public abstract class _AssetsDisplay<T extends _AssetsDisplay<T>> extends Resour
             return;
         }
 
+        if (this.itemTransforms != null) {
+            this.itemTransforms.validate();
+            if (!this.itemTransforms.isValid()) {
+                this.setValid(false);
+                return;
+            }
+        }
+
         this.setValid(true);
     }
 
     @Override
     protected T copyTo(final T pojo) {
         pojo.setModelLocation(this.modelLocation);
+        @Nullable _ItemTransforms itemTransforms = null; {
+            if (this.itemTransforms != null) itemTransforms = this.itemTransforms.copy();
+        } pojo.setItemTransforms(itemTransforms);
         pojo.setTextureLocation(this.textureLocation);
         pojo.setSlotTextureLocation(this.slotTextureLocation);
 
@@ -81,6 +93,9 @@ public abstract class _AssetsDisplay<T extends _AssetsDisplay<T>> extends Resour
     public final @Nullable Identifier getModelLocation() {
         return modelLocation;
     }
+    public final @Nullable _ItemTransforms getItemTransforms() {
+        return itemTransforms;
+    }
     public final @Nullable Identifier getTextureLocation() {
         return textureLocation;
     }
@@ -105,6 +120,9 @@ public abstract class _AssetsDisplay<T extends _AssetsDisplay<T>> extends Resour
 
     public final void setModelLocation(Identifier modelLocation) {
         this.modelLocation = modelLocation;
+    }
+    public final void setItemTransforms(_ItemTransforms itemTransforms) {
+        this.itemTransforms = itemTransforms;
     }
     public final void setTextureLocation(Identifier textureLocation) {
         this.textureLocation = textureLocation;
