@@ -84,10 +84,11 @@ public class ThrowableItem extends Item implements IThrowable, ThrowableDataAcce
                 this, throwableItem, iLivingCombatant, livingEntity);
     }
     @Override
-    public void releaseUsing(@NotNull ItemStack throwableItem,
-                             @NotNull Level level,
-                             @NotNull LivingEntity livingEntity,
-                             int remainingTime) {
+    public void // boolean
+    releaseUsing(@NotNull ItemStack throwableItem,
+                 @NotNull Level level,
+                 @NotNull LivingEntity livingEntity,
+                 int remainingTime) {
         ILivingCombatant iLivingCombatant = ILivingCombatantGetter.cgctactical$fromLivingEntity(livingEntity);
         this.releaseUsing(iLivingCombatant.cgctactical$getCombatantProperty(),
                 this, throwableItem, iLivingCombatant, livingEntity);
