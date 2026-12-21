@@ -52,7 +52,7 @@
   - `_CloudData.effects` 的 `effectLocation` 解析为 `MobEffect`（走 CGC `IMcRegistry`，不要直接 `ForgeRegistries`）
 - 客户端实体渲染：
   - `ThrowableEntityRenderer`（参照 LRTactical 投掷物渲染与 CGC `GunProjectileRenderer` 的注册/渲染方式；不携带 LRTactical 原模型/贴图，缺省使用 CGC 占位材质）
-  - 补 `ThrowableDisplay.entity_transform`（当前被注释为 TODO；CGC `readItemTransforms` 仍是 stub 时先回退 LRTactical 默认变换）
+  - 实体渲染应用 `ThrowableDisplay.entity_transform`（缺省回退 LRTactical 默认变换）
   - 接线 `TacticalModelObject.setEntityRendering`（当前全仓无调用，`entity_hide` 节点空转；26.2+ 需在 submit 阶段设好且不能随即还原）
 
 ### 2. `Throwable-client-impl` — 投掷物客户端反馈（屏幕晃动 / 白屏 / 失聪）
