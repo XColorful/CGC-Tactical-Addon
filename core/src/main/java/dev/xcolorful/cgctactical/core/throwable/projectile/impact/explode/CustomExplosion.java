@@ -1,10 +1,10 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact.explode;
 
 import com.google.common.collect.Sets;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageNearbyExplosion;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
+import dev.xcolorful.customgun.core.util.EntityUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@NeedHumanReview(todo = "LivingEntity#hurt也属于EntityUtils的hurt封装", comments = "可能需要看下能否通过IDEA搜项目里对Entity#hurt的引用来精确排除非EntityUtils封装调用")
 @PureAiGenerated
 public class CustomExplosion extends Explosion {
 
@@ -169,9 +168,9 @@ public class CustomExplosion extends Explosion {
                         double damageFinal = (damagePercent * damagePercent + damagePercent) * damage / 2.0;
 
                         if (entity instanceof Monster monster) {
-                            monster.hurt(this.damageSource, (float) damageFinal * (1 + 0.2f * this.damageMultiplier));
+                            EntityUtils.hurt(monster, this.damageSource, (float) damageFinal * (1 + 0.2f * this.damageMultiplier));
                         } else {
-                            entity.hurt(this.damageSource, (float) damageFinal);
+                            EntityUtils.hurt(entity, this.damageSource, (float) damageFinal);
                         }
 
                         if (fireTime > 0) {

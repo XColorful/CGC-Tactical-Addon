@@ -167,7 +167,7 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     @Override public @Nullable String getManagerGroupTag(Entity throwableProjectile) {
         return this.dataCache.managerGroupTag;
     }
-    @Override public void setManagerGroupTag(Entity throwableProjectile, String managerGroupTag) {
+    @Override public void setManagerGroupTag(Entity throwableProjectile, @Nullable String managerGroupTag) {
         this.dataCache.managerGroupTag = managerGroupTag;
     }
     @Override public @NotNull ResourceLocation getThrowableLocation(Entity throwableProjectile) {

@@ -1,16 +1,13 @@
 package dev.xcolorful.cgctactical.core.entity.throwable;
 
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.customgun.client.util.ClientWorldUtils;
 import dev.xcolorful.customgun.core.util.NetworkUtils;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview(todo={"用WorldUtils拿entity"},
-        comments = "刚才已经提了但Agent还是没改，可能搜集NeedHumanReview引用的方式有问题？IDEA引用出问题了？搜集'@NeedHumanReview'再减去'@NeedHumanReview '应该就全了？")
-@PureAiGenerated
 public class _ThrowableProjectileSync {
 
     protected static void encodeInitialSyncData(ThrowableProjectile _this, FriendlyByteBuf buffer) {
@@ -61,7 +58,7 @@ public class _ThrowableProjectileSync {
         _this.setThrowableLocation(_this, NetworkUtils.readResourceLocation(buffer));
         _this.setThrowableDisplayLocation(_this, NetworkUtils.readResourceLocation(buffer));
 
-        Entity owner = _this.level().getEntity(buffer.readInt());
+        Entity owner = ClientWorldUtils.getEntityById((ClientLevel) _this.level(), buffer.readInt());
         if (owner != null) {
             _this.setOwner(owner);
         }

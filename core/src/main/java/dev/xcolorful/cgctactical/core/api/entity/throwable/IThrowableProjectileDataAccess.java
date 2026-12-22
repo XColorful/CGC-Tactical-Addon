@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 public interface IThrowableProjectileDataAccess extends IThrowableProjectileStateAccess {
 
     @Nullable String getManagerGroupTag(Entity throwableProjectile);
-    void setManagerGroupTag(Entity throwableProjectile, String managerGroupTag);
+    void setManagerGroupTag(Entity throwableProjectile, @Nullable String managerGroupTag);
 
     /**
      * 获取投掷物资源位置，如不存在则返回 {@link ResourceTag#NULL_LOCATION}

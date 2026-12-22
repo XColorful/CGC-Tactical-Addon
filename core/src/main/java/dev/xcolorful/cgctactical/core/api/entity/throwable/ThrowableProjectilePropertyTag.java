@@ -1,5 +1,8 @@
 package dev.xcolorful.cgctactical.core.api.entity.throwable;
 
+import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
+
+@NeedHumanReview(todo = "需要移到上一层跟property枚举类对应")
 public class ThrowableProjectilePropertyTag {
 
     // --------IThrowableProjectileDataAccess--------

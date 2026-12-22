@@ -254,3 +254,23 @@ ThrowableProjectileImpactManager getOwner符合复用规则，但要强调是纯
   - 已删除 `message-param-order-failure.md`。
 
 另：`docs/deprecated/prompt/#16 Throwable-entity-skeleton.md` 出现了一段追加的对话记录，是外部自动化写入的，我没有改动它。
+
+# 
+
+```
+继续完成修改项
+```
+
+# 
+
+我先检查当前工作树和所有 `NeedHumanReview` 标注，确认这轮需要完成的修改项。
+
+开始按三项标注修改：EffectCloudEntity 的 getter/setter 排版与命名、_ThrowableProjectileSync 通过 ClientWorldUtils 获取实体、CustomExplosion 的 hurt 改用 EntityUtils 封装。
+
+本轮 3 项修改已完成，全量构建通过（`./gradlew --offline build -x test`），未提交：
+
+- [EffectCloudEntity.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/entity/throwable/EffectCloudEntity.java)：getter/setter 改为先全部 getter 再全部 setter（按字段声明顺序），`isIgnite` / `isExtinguishBySmoke` 改为 `getIgnite` / `getExtinguishBySmoke`，并更新类内调用。
+- [_ThrowableProjectileSync.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/entity/throwable/_ThrowableProjectileSync.java)：`decodeInitialSyncData` 获取 owner 改用 `ClientWorldUtils.getEntityById(...)`。说明：该方法仅在客户端 `readSpawnData` 时执行，而 CGC 本体 `WorldUtils.getEntityById` 目前只接受 `ServerLevel`，所以使用了对应的 `ClientWorldUtils`；如果你希望改成 `WorldUtils` 的通用 `Level` 重载，需要先在 CGC 本体补这个 API。
+- [CustomExplosion.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/throwable/projectile/impact/explode/CustomExplosion.java)：`monster.hurt` / `entity.hurt` 均改为 `EntityUtils.hurt`。已全仓搜索确认没有其他直接 `Entity#hurt` 调用。
+
+failure 记录：更新了 [entity-hurt-platform-api-failure.md](../CGC-Tactical-Addon/docs/agent/failure/entity-hurt-platform-api-failure.md)（补充 `CustomExplosion`），并新增 [getter-setter-layout-failure.md](../CGC-Tactical-Addon/docs/agent/failure/getter-setter-layout-failure.md) 与 [world-utils-bypass-failure.md](../CGC-Tactical-Addon/docs/agent/failure/world-utils-bypass-failure.md)。
