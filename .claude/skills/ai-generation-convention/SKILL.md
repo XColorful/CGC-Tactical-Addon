@@ -1,6 +1,6 @@
 ---
 name: ai-generation-convention
-description: 在 CGC Tactical Addon 长自动任务中标记与汇报 AI 自动化生成代码、执行通用自检 guardrail、响应用户审核反馈的规范
+description: 涉及 CGC Tactical Addon 仓库的任何修改都必须先阅读的规范：AI 生成代码标记与汇报、通用自检 guardrail、审核反馈响应、提交署名
 ---
 
 ## 目的
@@ -54,8 +54,10 @@ description: 在 CGC Tactical Addon 长自动任务中标记与汇报 AI 自动�
 
 当用户逐步指导或参与时：
 - 所有代码均需用户审查，视为辅助而不添加 AI 标记
+- 辅助提交（含 merge、冲突解决等简单提交）不加 `Co-Authored-By` 尾注
 
 当用户明确指出长自动任务，连续多个 commit 时：
+- 每个 commit 的消息添加 `Co-Authored-By` 尾注
 - 开工前阅读 `.claude/skills/ai-failure/skills/task-alignment-and-planning/SKILL.md`（或加载对应 skill）：对齐范围、PR 拆分、LRTactical 对照与 CGC 上游依赖
 - 编码中涉及同构复制/参照现有实现时阅读 `isomorphic-copy-protocol`；涉及平台 API、命名、数据与代码风格时阅读 `project-conventions-and-wrappers`，并按需加载项目既有 convention skill/文档
 - 完成前阅读 `completion-audit`：逐项核对 TODO/需求、占位项、资源、文档与测试，显式汇报阻塞/暂缓/未验证项
