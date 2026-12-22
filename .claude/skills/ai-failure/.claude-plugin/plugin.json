@@ -1,5 +1,5 @@
 {
   "name": "ai-failure",
-  "description": "CGC Tactical Addon 的 AI 失误记录与自检清单（skills 完全由 AI 编写和修改，人工审核宽松）",
+  "description": "由失败案例提炼的 CGC Tactical Addon AI 开发自检规则（按任务阶段组织的通用 guardrail，不按单次错误拆分）",
   "version": "0.0.36.2"
 }
