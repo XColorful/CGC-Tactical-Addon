@@ -5,9 +5,11 @@ import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.customgun.core.util.NetworkUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview(todo={"Vec3不使用var", "用WorldUtils拿entity"})
+@NeedHumanReview(todo={"用WorldUtils拿entity"},
+        comments = "刚才已经提了但Agent还是没改，可能搜集NeedHumanReview引用的方式有问题？IDEA引用出问题了？搜集'@NeedHumanReview'再减去'@NeedHumanReview '应该就全了？")
 @PureAiGenerated
 public class _ThrowableProjectileSync {
 
@@ -15,7 +17,7 @@ public class _ThrowableProjectileSync {
         buffer.writeFloat(_this.getXRot());
         buffer.writeFloat(_this.getYRot());
 
-        var deltaMovement = _this.getDeltaMovement();
+        Vec3 deltaMovement = _this.getDeltaMovement();
         buffer.writeDouble(deltaMovement.x);
         buffer.writeDouble(deltaMovement.y);
         buffer.writeDouble(deltaMovement.z);

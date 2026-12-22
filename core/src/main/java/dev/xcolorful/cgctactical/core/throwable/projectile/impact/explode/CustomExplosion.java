@@ -1,9 +1,10 @@
-package dev.xcolorful.cgctactical.core.util;
+package dev.xcolorful.cgctactical.core.throwable.projectile.impact.explode;
 
 import com.google.common.collect.Sets;
 import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageNearbyExplosion;
+import dev.xcolorful.cgctactical.core.util.SendUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
@@ -26,7 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@NeedHumanReview(todo = "移到throwable.projectile.impact.explode")
+@NeedHumanReview(todo = "LivingEntity#hurt也属于EntityUtils的hurt封装", comments = "可能需要看下能否通过IDEA搜项目里对Entity#hurt的引用来精确排除非EntityUtils封装调用")
 @PureAiGenerated
 public class CustomExplosion extends Explosion {
 
@@ -92,7 +93,7 @@ public class CustomExplosion extends Explosion {
         if (!this.level.isClientSide()) {
             if (this.source != null) {
                 SendUtils.sendMessageToNearbyPlayers(this.source,
-                        new S2CMessageNearbyExplosion((float) screenShakeTime, this.radius * 2, (float) screenShakeAmplitude, this.getPosition()));
+                        new S2CMessageNearbyExplosion(this.getPosition(), (float) screenShakeTime, this.radius * 2, (float) screenShakeAmplitude));
             }
         }
         this.level.gameEvent(this.source, GameEvent.EXPLODE, new Vec3(this.x, this.y, this.z));

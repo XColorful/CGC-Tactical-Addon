@@ -265,6 +265,11 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     @Override public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext, IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
         tickContext.group.projectileImpactManager().impactTick(tickContext, iThrowableProjectile, throwableProjectile);
     }
+    @Override public void releaseImpact(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
+        CgcTactical.getThrowableProjectileManager().getProjectileManagerGroup(this.getManagerGroupTag(this))
+                .projectileImpactManager()
+                .releaseImpact(iThrowableProjectile, throwableProjectile);
+    }
 
     // --------IThrowableProjectilePhysicsRuntime--------
 

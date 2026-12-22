@@ -10,26 +10,27 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
 
-@dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview(todo = "position放第一个参数，后面三个放第二行参数")
-public record S2CMessageNearbyExplosion(float time, float radius, float amplitude, Vec3 position)
+public record S2CMessageNearbyExplosion(Vec3 position,
+                                        float time, float radius, float amplitude)
         implements IMessage<S2CMessageNearbyExplosion> {
 
     @Override
     public void encode(FriendlyByteBuf buffer) {
-        buffer.writeFloat(this.time);
-        buffer.writeFloat(this.radius);
-        buffer.writeFloat(this.amplitude);
         buffer.writeDouble(this.position.x);
         buffer.writeDouble(this.position.y);
         buffer.writeDouble(this.position.z);
+        buffer.writeFloat(this.time);
+        buffer.writeFloat(this.radius);
+        buffer.writeFloat(this.amplitude);
     }
 
     public static S2CMessageNearbyExplosion decode(FriendlyByteBuf buffer) {
+        Vec3 position = new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
         return new S2CMessageNearbyExplosion(
+                position,
                 buffer.readFloat(),
                 buffer.readFloat(),
-                buffer.readFloat(),
-                new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()));
+                buffer.readFloat());
     }
 
     @Override

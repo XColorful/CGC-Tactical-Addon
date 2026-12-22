@@ -162,3 +162,95 @@ Framework commits complete and tree is clean. Running a final full build (exclud
 - `9db1ca6` Add forge-compat throwable entity registration and spawn-data mixin
 
 尚未推送、未建 PR。
+
+# 
+---
+
+```
+完成CGC Tactical Addon NeedHumanReview修改
+```
+
+# 
+
+I'll check the CGC Tactical Addon projects for `NeedHumanReview` markers and load the relevant project conventions first.
+
+Markers are only in `D:\Github\CGC-Tactical-Addon`. Let me read the annotation rules, the flagged files, and existing failure notes.
+
+Now let me read the failure notes, the Throwable design doc, and the review commits for context.
+
+Let me inspect the throwable API/manager interfaces, melee counterparts (for sub-manager patterns), and the effect cloud rename history.
+
+# 
+
+```
+子管理器组合在Modinit的时候挂上注册
+```
+
+# 
+
+User clarification noted: the sub-manager groups get registered during mod init. Let me check how `manager_group` is currently assigned at throw time.
+
+Let me check how CGC itself registers manager groups and propagates `manager_group` tags, to mirror the pattern.
+
+# 
+
+```
+CGC本体还没做这个
+```
+
+```
+先把其他修改做了
+```
+
+# 
+
+I have enough context. I'll implement all review items except the WorldUtils one (blocked on CGC core), per your instruction, then verify compilation.
+
+Core edits are in. Let me check for leftover references and compile the project.
+
+Compilation passes. Now let me record the genuine agent failures from this review round per the AI-generation convention.
+
+All review items except the deferred WorldUtils lookup are addressed. Running the full build check now.
+
+已完成除 `WorldUtils` 外的全部 NeedHumanReview 修改，编译通过，未提交。
+
+修改内容：
+
+- **EffectCloudEntity**（原 `SpEffectCloudEntity`）：去掉 `sp` 前缀并同步 `ModEntities` 等所有引用；`tick` 改为先存 `Level level`，`isClientSide` 与 `tickCount` 分别用卫语句提前返回。
+- **_ThrowableProjectileSync**：`Vec3` 改用显式类型而非 `var`；`用WorldUtils拿entity` 一项因 CGC 本体尚未实现而保留未动。
+- **S2CMessageNearbyExplosion**：`position` 调整为第一个参数，其余三个参数放在第二行，并同步 encode/decode 与调用点。
+- **ThrowableProjectileImpactManager**：
+    - `Entity#hurt` 改用 `EntityUtils.hurt`。
+    - `triggerEffect` 提到 `IThrowableProjectileImpactRuntime` API，`ThrowableProjectile` 增加对应委派。
+    - 效果拆分为 `impact/explode/ExplodeImpactManager`、`impact/cloud/CloudImpactManager`、`impact/stun/StunImpactManager`，均继承 `ThrowableProjectileImpactManager` 且只重载 `triggerEffect`。
+    - `_getOwner` 改为 `private static` + 下划线并放在类最下面。
+- **CustomExplosion**：移动到 `core/throwable/projectile/impact/explode`。
+- **CgcTactical.init**：在 mod init 注册 `explode` / `cloud` / `stun` 三组子管理器组合。
+- **failure 记录**：在 [docs/agent/failure](../CGC-Tactical-Addon/docs/agent/failure) 新增 6 条本次审查对应的 Agent 失误记录（Entity#hurt 绕过兼容封装、Sp 命名遗留、固定类型用 var、效果未拆分、语法提取可见性、消息参数顺序）；`if-nesting` 已有记录故未重复。
+
+验证：使用 JDK 21 执行 `./gradlew --offline build -x test`，结果为 `BUILD SUCCESSFUL`；项目无测试源文件。所有 `NeedHumanReview` 标注均保留，等待你审查后移除。
+
+# 
+
+```
+注册从模组主类移到CommonSetup
+SpEffectCloudEntity failure文件名要表述“没按已有命名”的问题，文件内描述再写成具体场景
+manager没拆分是没按照当时TODO里描述的要按manager_group拆，failure在直接写在同一个类，导致manager_group没用到
+S2CMessageNearbyExplosion不算failure，只是风格问题，删掉
+ThrowableProjectileImpactManager getOwner符合复用规则，但要强调是纯语法封装的写法问题，仅对语法进行封装则用这个规则
+```
+
+# 
+
+我先查看项目里 CommonSetup 的现有挂载方式，再按你的意见调整注册位置和 failure 记录。
+
+已按意见调整完成，编译通过，未提交。
+
+- **注册位置**：`explode` / `cloud` / `stun` 三组 `ThrowableProjectileManagerGroup` 已从 `CgcTactical.init` 移入 [CommonSetup.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/init/CommonSetup.java) 的 `onCommonSetup()` 内置分组块；`CgcTactical.java` 已恢复原样。
+- **failure 记录**：
+  - 命名问题改为 [not-follow-existing-naming-failure.md](../CGC-Tactical-Addon/docs/agent/failure/not-follow-existing-naming-failure.md)，文件内写明 `SpEffectCloudEntity` 未按 `effect_cloud` 命名、保留 `sp` 前缀的具体场景。
+  - 拆分问题改为 [manager-group-todo-not-followed-failure.md](../CGC-Tactical-Addon/docs/agent/failure/manager-group-todo-not-followed-failure.md)，写明当时 TODO 要求按 `manager_group` 选子管理器，Agent 却直接写进同一个类导致 `manager_group` 未被使用。
+  - 纯语法封装改为 [pure-syntax-wrapper-style-failure.md](../CGC-Tactical-Addon/docs/agent/failure/pure-syntax-wrapper-style-failure.md)，强调 `getOwner` 提取本身符合复用规则，问题是纯语法封装未按 `private` + 下划线置底的写法规则。
+  - 已删除 `message-param-order-failure.md`。
+
+另：`docs/deprecated/prompt/#16 Throwable-entity-skeleton.md` 出现了一段追加的对话记录，是外部自动化写入的，我没有改动它。

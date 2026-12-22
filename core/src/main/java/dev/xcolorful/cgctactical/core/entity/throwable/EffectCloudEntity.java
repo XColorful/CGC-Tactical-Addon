@@ -14,19 +14,19 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@NeedHumanReview(todo={"类名去掉sp，包含同名场景", "tick 先存Level level =, isClientSide单独提if，tickCount单独"})
+@NeedHumanReview(todo={"getter/setter排版统一按先getter再setter（跟resourcePojo、IGunModelObjectRenderer一样），用getXXX代替isXXX"})
 @PureAiGenerated
-public class SpEffectCloudEntity extends AreaEffectCloud {
+public class EffectCloudEntity extends AreaEffectCloud {
 
     private boolean ignite = false;
     private int igniteTime = 2;
     private boolean extinguishBySmoke = false;
 
-    public SpEffectCloudEntity(EntityType<? extends AreaEffectCloud> type, Level level) {
+    public EffectCloudEntity(EntityType<? extends AreaEffectCloud> type, Level level) {
         super(type, level);
     }
 
-    public SpEffectCloudEntity(Level level, double x, double y, double z) {
+    public EffectCloudEntity(Level level, double x, double y, double z) {
         this(ModEntities.EFFECT_CLOUD.get(), level);
         this.setPos(x, y, z);
     }
@@ -34,20 +34,24 @@ public class SpEffectCloudEntity extends AreaEffectCloud {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide() && tickCount % 10 == 0) {
-            List<Entity> list = this.level().getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(0, 2, 0));
-            for (Entity entity : list) {
-                if (this.isExtinguishBySmoke() && entity instanceof ThrowableProjectile throwableProjectile) {
-                    if (shouldBeExtinguished(throwableProjectile)) {
-                        this.discard();
-                    }
-                    continue;
-                }
 
-                if (this.isIgnite() && !entity.fireImmune() && entity instanceof LivingEntity
-                        && this.getBoundingBox().intersects(entity.getBoundingBox())) {
-                    entity.setSecondsOnFire(this.getIgniteTime());
+        Level level = this.level();
+        if (level.isClientSide()) return;
+
+        if (tickCount % 10 != 0) return;
+
+        List<Entity> list = level.getEntitiesOfClass(Entity.class, this.getBoundingBox().inflate(0, 2, 0));
+        for (Entity entity : list) {
+            if (this.isExtinguishBySmoke() && entity instanceof ThrowableProjectile throwableProjectile) {
+                if (shouldBeExtinguished(throwableProjectile)) {
+                    this.discard();
                 }
+                continue;
+            }
+
+            if (this.isIgnite() && !entity.fireImmune() && entity instanceof LivingEntity
+                    && this.getBoundingBox().intersects(entity.getBoundingBox())) {
+                entity.setSecondsOnFire(this.getIgniteTime());
             }
         }
     }
