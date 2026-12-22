@@ -398,3 +398,106 @@ addAdditionalSaveData里面写的有问题，缺了GunProjectileNBTAccessor的�
 文档未提交。
 
 后台搜索任务已完成，无需额外处理。
+
+# 
+
+```
+检查一下如果在.claude/skills/ai-failure/*/SKILL.md的话是否能被claude code识别到，如果可以的话，就把docs/agent/failure/下的文档都改写成skill，更新ai-generation-convention里的说明，并且ai-failure下的skill都统一格式，指出引入问题的commit，简述原因，然后跟上新增内容，可能要包含用户意见或怎么做的方式；skill内容不再按照之前的两行格式。你需要制作完成这些skill，而不是机械地复制/docs/agent/ai-failure/下的内容；完成之后把/docs/agent/ai-failure/删了
+```
+
+# 
+
+检查结果：Claude Code **不识别** `.claude/skills/ai-failure/*/SKILL.md` 这种直接嵌套结构，只会扫描 `.claude/skills/<skill-name>/SKILL.md`。因此我改为使用 Claude Code 支持的 skills-dir 插件布局：
+
+- `.claude/skills/ai-failure/.claude-plugin/plugin.json`
+- `.claude/skills/ai-failure/skills/<问题>/SKILL.md`
+
+已用 `claude plugin details ai-failure@skills-dir` 验证，Claude Code 能识别出 `ai-failure` 插件及其全部 11 个 skill（如 `ai-failure:if-nesting`）。
+
+完成内容：
+- 将原 `docs/agent/failure/` 下 11 份记录改写为 skill。每个 skill 统一包含 frontmatter、`## 引入 commit`、`## 原因`、`## 用户意见`、`## 正确做法`，其中补充了用户之前提出的意见和后续自检要点。
+- 更新 [.claude/skills/ai-generation-convention/SKILL.md](.claude/skills/ai-generation-convention/SKILL.md)，说明 failure 的新存放位置、插件结构、统一格式以及新增或更新 skill 的流程。
+- 删除 `docs/agent/failure/` 及空的 `docs/agent/`。
+- 改动尚未提交。
+
+# 
+
+```
+不要再使用“没有做到现在这样”这种我口语打提示词才会用的说法了
+你需要完成skill说明，你写的如果有问题我会检查并让你再修改的，不要为了避免问题而直接照搬我说的话
+重新检查全部ai-failure表述是否有这种问题并修正
+```
+
+# 
+
+已重新检查并修正全部 11 个 `ai-failure` skill：
+
+- 删除“没有做到现在这样”“没看出来”“但是用了”等照搬对话式提示词的表述。
+- 把每份 skill 的「原因」「用户意见」「正确做法」都改写为规范、完整的技术说明，保留统一的四段结构。
+- 在 [ai-generation-convention/SKILL.md](.claude/skills/ai-generation-convention/SKILL.md) 中补充“不能直接照搬用户对话式提示词”的写作要求。
+- 通过脚本检查了所有 skill 的 frontmatter 与四段结构，`claude plugin details ai-failure@skills-dir` 仍可识别全部 11 个 skill。
+
+改动未提交，等待你检查。
+
+# 
+
+```
+参考我在accessor-layering-not-replicated开头改的几个，进行格式调整：
+- 长的表述像这种形式加缩进，避免一长串话放在一行
+- 可以按照这种结构调整表述来优化
+
+如果用插件的形式，只能安装在./claude/skills/下吗？是否可以装在仓库里别的目录？
+以及插件的版本号需要跟当时修改时的CGC Tactical Addon保持一致，来让之后了解最新更新到什么节点
+```
+
+# 
+
+这次已完成以下两件事：
+
+- 参照你在 `accessor-layering-not-replicated` 中的修改，我调整了全部 11 个 `ai-failure` skill：把较长的句子拆成分级缩进子项，并把「原因」「用户意见」「正确做法」统一成结构化列表；格式检查和 `claude plugin details ai-failure@skills-dir` 的验证均已通过。
+- 我在 [ai-generation-convention/SKILL.md](.claude/skills/ai-generation-convention/SKILL.md) 中补充了版本同步规则：`plugin.json` 的 `version` 必须与修改该插件时的 `gradle.properties` 中 `mod_version` 保持一致。当前两者均为 `0.0.36.2`。
+
+关于插件目录：
+
+- Claude Code **自动发现**仓库内插件时，路径只支持 `.claude/skills/<name>/` 这种形式，不会扫描 `.claude/plugins/`、仓库根目录下的 `.claude-plugin/` 或普通子目录。因此，`.claude/skills/ai-failure/` 是无需额外配置就能自动加载的位置。另外，Claude Code 不会自动发现普通 skill 类型目录中的嵌套插件；这种插件需要放在 `.claude/skills/<name>/` 下。
+- 如果希望把插件放进仓库内其他目录，是可行的，但需要用 `.claude/settings.json` 配置一个本地 `directory` marketplace，并在 `enabledPlugins` 中启用该插件。例如，把插件放到 `.claude/plugins/ai-failure/`：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "repo-tools": {
+      "source": { "source": "directory", "path": ".claude/plugins" }
+    }
+  },
+  "enabledPlugins": {
+    "ai-failure@repo-tools": true
+  }
+}
+```
+
+这种前置配置需要 `.claude/plugins/.claude-plugin/marketplace.json`，其中插件的 `source` 使用相对路径 `./ai-failure`；同时用户需要信任该 workspace。插件的相对路径会解析到主 checkout。与前面放在 `.claude/skills/ai-failure/` 的方案相比，这种方式多出 marketplace 配置和信任依赖。
+
+- 普通 skill 目录支持 symlink，但目前无法确认 `skills-dir` 插件通过 symlink 目录加载是否受支持。因此，如果要迁移插件，建议使用上面的 marketplace 配置，或继续留在 `.claude/skills/ai-failure/`。
+
+改动尚未提交。
+
+# 
+
+```
+再补充一下：
+- 这个目录下的skills完全由ai编写和ai修改，不受限制，人工审核宽松，由ai自行决定有利于后续高效完成任务的说法
+- 每个skill内跟上模组名+模组版本号，例如CGC Tactical Addon 0.0.36.2，防止多个仓库加载时搞混，让读skill的时候就直接提示是哪个项目的经验，以便其他跨版本模组复用
+```
+
+# 
+
+本次补充已完成：
+
+- 11 个 `ai-failure` skill 都在标题下新增了 `## 项目版本` 段，内容均为 `CGC Tactical Addon 0.0.36.2`。该版本号与 `plugin.json` 的 `version` 以及 `gradle.properties` 中的 `mod_version` 保持一致，便于区分不同项目或版本加载的 skill。
+- [ai-generation-convention/SKILL.md](.claude/skills/ai-generation-convention/SKILL.md) 补充了以下规则：
+  - 该目录下的 skill 完全由 AI 编写和修改，人工审核较宽松，AI 可以自行决定最有利于后续高效完成任务的表述和结构。
+  - 每个 skill 的统一格式包含 `## 项目版本`；每次更新 skill 时，要同步写入当前模组名与版本号。
+  - 更新 `plugin.json` 的 `version` 时，要同步更新各 skill 的 `## 项目版本`。
+- [plugin.json](.claude/skills/ai-failure/.claude-plugin/plugin.json) 的 description 已注明 skills 完全由 AI 编写和修改、人工审核较宽松。
+
+我检查了 11 个 skill 的结构，结果全部完整；`claude plugin details ai-failure@skills-dir` 也能正常识别该插件。改动未提交。
