@@ -1,15 +1,11 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.effect;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.effect.IThrowableProjectileEffectManager;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
 import net.minecraft.world.entity.Entity;
 
-@NeedHumanReview
-@PureAiGenerated
 public class ThrowableProjectileEffectManager implements IThrowableProjectileEffectManager {
     public static final ThrowableProjectileEffectManager INSTANCE = new ThrowableProjectileEffectManager();
 

@@ -51,7 +51,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-@NeedHumanReview
+@NeedHumanReview(todo = {"Entity#hurt改用EntityUtils",
+        "2. triggerEffect提到API，各个效果拆到子目录下manager"},
+        comments = {"2. 都继承ThrowableProjectileImpactManager，只重载方法",
+                "getOwner这种纯语法提取应为private+下划线开头，放在类最下面"})
 @PureAiGenerated
 public class ThrowableProjectileImpactManager implements IThrowableProjectileImpactManager {
     public static final ThrowableProjectileImpactManager INSTANCE = new ThrowableProjectileImpactManager();

@@ -1,7 +1,6 @@
 package dev.xcolorful.cgctactical.core.entity.throwable;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectileDataAccess;
@@ -27,7 +26,6 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview
 @PureAiGenerated
 public class ThrowableProjectile extends Projectile implements IThrowableProjectile, IThrowableProjectileDataAccess {
 

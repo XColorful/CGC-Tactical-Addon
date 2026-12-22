@@ -1,15 +1,11 @@
 package dev.xcolorful.cgctactical.core.entity.throwable;
 
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.resource.data.data.ThrowableData;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable._EntityData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview
-@PureAiGenerated
 public class _ThrowableProjectileConstructor {
 
     /**

@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
 
-@dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
+@dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview(todo = "position放第一个参数，后面三个放第二行参数")
 public record S2CMessageNearbyExplosion(float time, float radius, float amplitude, Vec3 position)
         implements IMessage<S2CMessageNearbyExplosion> {
 

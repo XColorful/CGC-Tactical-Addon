@@ -1,8 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.IThrowableProjectileManager;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.ThrowableProjectileManagerGroup;
 import dev.xcolorful.cgctactical.core.throwable.projectile.effect.ThrowableProjectileEffectManager;
@@ -14,8 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 
-@NeedHumanReview
-@PureAiGenerated
 public class ThrowableProjectileManager implements IThrowableProjectileManager {
     public static final ThrowableProjectileManager INSTANCE = new ThrowableProjectileManager();
 

@@ -1,14 +1,10 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.process;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessManager;
 import net.minecraft.world.entity.Entity;
 
-@NeedHumanReview
-@PureAiGenerated
 public class ThrowableProjectileProcessManager implements IThrowableProjectileProcessManager {
     public static final ThrowableProjectileProcessManager INSTANCE = new ThrowableProjectileProcessManager();
 

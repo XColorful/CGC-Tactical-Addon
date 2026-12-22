@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@NeedHumanReview
+@NeedHumanReview(todo = "移到throwable.projectile.impact.explode")
 @PureAiGenerated
 public class CustomExplosion extends Explosion {
 

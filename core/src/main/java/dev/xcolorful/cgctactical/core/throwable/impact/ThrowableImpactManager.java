@@ -44,8 +44,8 @@ public class ThrowableImpactManager implements IThrowableImpactManager {
 
         this.throwItem(combatantProperty, iThrowable, throwableItem, iLivingCombatant, livingCombatant);
     }
+
     @Override
-    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     public void throwItem(CombatantProperty combatantProperty,
                           @NotNull IThrowable iThrowable, @NotNull ItemStack throwableItem,
                           ILivingCombatant iLivingCombatant, LivingEntity livingCombatant) {

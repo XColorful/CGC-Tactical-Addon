@@ -1,8 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.physics;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.physics.IThrowableProjectilePhysicsManager;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.physics.IThrowableProjectilePhysicsRuntime;
@@ -19,8 +17,6 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-@NeedHumanReview
-@PureAiGenerated
 public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePhysicsManager {
     public static final ThrowableProjectilePhysicsManager INSTANCE = new ThrowableProjectilePhysicsManager();
 

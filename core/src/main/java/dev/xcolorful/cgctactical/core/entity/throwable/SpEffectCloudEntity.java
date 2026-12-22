@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-@NeedHumanReview
+@NeedHumanReview(todo={"类名去掉sp，包含同名场景", "tick 先存Level level =, isClientSide单独提if，tickCount单独"})
 @PureAiGenerated
 public class SpEffectCloudEntity extends AreaEffectCloud {
 

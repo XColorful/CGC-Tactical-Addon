@@ -17,4 +17,12 @@ import java.lang.annotation.Target;
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface NeedHumanReview {
+    /**
+     * 需要执行修改的内容
+     */
+    String[] todo() default {};
+    /**
+     * 注释说明
+     */
+    String[] comments() default {};
 }

@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import dev.xcolorful.cgctactical.client.api.resource.ClientResourceApi;
 import dev.xcolorful.cgctactical.client.model.TacticalModelObject;
 import dev.xcolorful.cgctactical.client.resource.instance.assets.ThrowableDisplayInstance;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.client.util.ClientEntityUtils;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
@@ -23,7 +22,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@PureAiGenerated
 public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile> {
 
     public ThrowableEntityRenderer(EntityRendererProvider.Context providerContext) {

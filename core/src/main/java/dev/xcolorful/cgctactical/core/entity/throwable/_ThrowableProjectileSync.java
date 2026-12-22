@@ -7,7 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview
+@NeedHumanReview(todo={"Vec3不使用var", "用WorldUtils拿entity"})
 @PureAiGenerated
 public class _ThrowableProjectileSync {
 

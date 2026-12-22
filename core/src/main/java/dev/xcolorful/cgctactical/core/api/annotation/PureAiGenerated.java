@@ -19,4 +19,8 @@ import java.lang.annotation.Target;
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface PureAiGenerated {
+    /**
+     * 注释说明
+     */
+    String[] comments() default {};
 }
