@@ -11,7 +11,7 @@ import java.util.Map;
 
 public enum CustomEntityType implements ResourceTag.RegistryTag {
     THROWABLE_PROJECTILE(CustomEntityTypeTag.THROWABLE_PROJECTILE),
-    SP_EFFECT_CLOUD(CustomEntityTypeTag.SP_EFFECT_CLOUD);
+    EFFECT_CLOUD(CustomEntityTypeTag.EFFECT_CLOUD);
 
     public final String typeName;
     public final String registryName;

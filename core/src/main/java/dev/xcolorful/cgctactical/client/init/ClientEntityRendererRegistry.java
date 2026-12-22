@@ -25,6 +25,6 @@ public class ClientEntityRendererRegistry {
 
     public void registerEntityRenderers(EntityRendererRegistrar registrar) {
         registrar.register(ModEntities.THROWABLE_PROJECTILE.get(), ThrowableEntityRenderer::new);
-        registrar.register(ModEntities.SP_EFFECT_CLOUD.get(), NoopRenderer::new);
+        registrar.register(ModEntities.EFFECT_CLOUD.get(), NoopRenderer::new);
     }
 }

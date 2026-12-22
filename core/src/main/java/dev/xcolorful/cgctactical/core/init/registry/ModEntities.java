@@ -24,7 +24,7 @@ public class ModEntities {
             .build(CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation().getPath())
     );
 
-    public static final IRegistryObject<EntityType<SpEffectCloudEntity>> SP_EFFECT_CLOUD = ENTITY_TYPES.register(CustomEntityType.SP_EFFECT_CLOUD.getRegistryLocation().getPath(), () -> EntityType.Builder
+    public static final IRegistryObject<EntityType<SpEffectCloudEntity>> EFFECT_CLOUD = ENTITY_TYPES.register(CustomEntityType.EFFECT_CLOUD.getRegistryLocation().getPath(), () -> EntityType.Builder
             .<SpEffectCloudEntity>of(SpEffectCloudEntity::new, MobCategory.MISC)
                     .fireImmune()
                     .sized(6.0f, 0.5f)
@@ -32,6 +32,6 @@ public class ModEntities {
                     .noSummon()
                     .clientTrackingRange(10)
                     .updateInterval(Integer.MAX_VALUE)
-            .build(CustomEntityType.SP_EFFECT_CLOUD.getRegistryLocation().getPath())
+            .build(CustomEntityType.EFFECT_CLOUD.getRegistryLocation().getPath())
     );
 }

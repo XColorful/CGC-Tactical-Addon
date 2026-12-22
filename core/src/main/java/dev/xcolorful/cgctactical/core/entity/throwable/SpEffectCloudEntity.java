@@ -27,7 +27,7 @@ public class SpEffectCloudEntity extends AreaEffectCloud {
     }
 
     public SpEffectCloudEntity(Level level, double x, double y, double z) {
-        this(ModEntities.SP_EFFECT_CLOUD.get(), level);
+        this(ModEntities.EFFECT_CLOUD.get(), level);
         this.setPos(x, y, z);
     }
 
