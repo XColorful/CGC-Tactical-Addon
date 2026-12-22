@@ -3,10 +3,9 @@ package dev.xcolorful.cgctactical.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.xcolorful.cgctactical.client.api.resource.ClientResourceApi;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.client.model.TacticalModelObject;
 import dev.xcolorful.cgctactical.client.resource.instance.assets.ThrowableDisplayInstance;
+import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.client.util.ClientEntityUtils;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
@@ -24,7 +23,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview
 @PureAiGenerated
 public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile> {
 
@@ -58,7 +56,7 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
         @Nullable TacticalModelObject modelObject = displayInstance.getModelObject();
         if (modelObject == null) return;
 
-        @Nullable ResourceLocation textureLocation = displayInstance.getTextureLocation();
+        @Nullable var textureLocation = displayInstance.getTextureLocation();
         if (textureLocation == null) textureLocation = ClientRenderUtils.getMissingTextureLocation();
 
         poseStack.pushPose(); {
@@ -77,7 +75,7 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
         @Nullable ThrowableDisplayInstance displayInstance = ClientResourceApi.getThrowableDisplayInstance(throwableProjectile.getThrowableDisplayLocation(throwableProjectile));
         if (displayInstance == null) return ClientRenderUtils.getMissingTextureLocation();
 
-        @Nullable ResourceLocation texture = displayInstance.getTextureLocation();
-        return texture != null ? texture : ClientRenderUtils.getMissingTextureLocation();
+        @Nullable var textureLocation = displayInstance.getTextureLocation();
+        return textureLocation != null ? textureLocation : ClientRenderUtils.getMissingTextureLocation();
     }
 }
