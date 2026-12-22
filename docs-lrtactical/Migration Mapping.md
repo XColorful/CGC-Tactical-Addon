@@ -166,10 +166,10 @@ Notation:
 > package me.xjqsh.lrtactical.effect;
 > ```
 
-|me.xjqsh.lrtactical.effect||
+|me.xjqsh.lrtactical.effect|dev.xcolorful.cgctactical.core.effect|
 |---|---|
 |`BurnedEffect`|_Deprecated_|
-|`HarmfulEffect`||
+|`HarmfulEffect`|`HarmfulEffect`|
 
 ### Enchantment
 > ```java
@@ -187,13 +187,16 @@ Notation:
 
 |me.xjqsh.lrtactical.entity|dev.xcolorful.cgctactical.core.entity|
 |---|---|
-|sp.`SpEffectCloudEntity`||
-|`EffectCloudGrenadeEntity`||
-|`GrenadeEntity`||
+|sp.`SpEffectCloudEntity`|throwable.`EffectCloudEntity`|
+|`ThrowableItemEntity`|throwable.`ThrowableProjectile`|
+
+|me.xjqsh.lrtactical.entity|dev.xcolorful.cgctactical.core.throwable|
+|---|---|
+|`EffectCloudGrenadeEntity`|projectile.\*.cloud|
+|`GrenadeEntity`|projectile.\*.explode|
 |`SmokeGrenadeEntity`||
-|`StickyGrenadeEntity`||
-|`StunGrenadeEntity`||
-|`ThrowableItemEntity`||
+|`StickyGrenadeEntity`|_Deprecated_|
+|`StunGrenadeEntity`|projectile.\*.stun|
 
 ### Handler
 > ```java
@@ -219,15 +222,15 @@ Notation:
 |---|---|
 |`CompatRegistry`|_Deprecated_|
 |`ModCustomTypes`||
-|`ModEffects`||
+|`ModEffects`|registry.`ModEffects`|
 |`ModEnchantment`||
-|`ModEntities`||
+|`ModEntities`|registry.`ModEntities`|
 |`ModItems`.TABS|registry.`ModCreativeTabs`.TABS|
 |`ModItems`|registry.`ModItems`|
 |`ModParticleTypes`|registry.`ModParticles`|
 |`ModParticleTypes`.`SMOKE_CLOUD`|registry.`ModParticles`.`SMOKE_CLOUD`|
 |`ModRegistries`||
-|`ModSounds`||
+|`ModSounds`|registry.`ModSounds`|
 
 |me.xjqsh.lrtactical.init|dev.xcolorful.cgctactical.core.api.minecraft|
 |---|---|
@@ -335,7 +338,6 @@ Notation:
 
 |me.xjqsh.lrtactical.util|dev.xcolorful.cgctactical.core.util|
 |---|---|
-|`CustomExplosion`||
 |`DefaultAttrUUIDUtil`||
 |`IPAAssetManager`||
 |`ParticleUtil`|_Deprecated_|
@@ -344,6 +346,10 @@ Notation:
 |`TooltipLine`|_Deprecated_|
 |`TooltipUtil`|_Deprecated_|
 |`VectorUtil`||
+
+|me.xjqsh.lrtactical.util|dev.xcolorful.cgctactical.core.throwable|
+|---|---|
+|`CustomExplosion`|projectile.impact.explode.`CustomExplosion`|
 
 ## Client
 
@@ -429,7 +435,7 @@ Notation:
 
 |me.xjqsh.lrtactical.client.renderer|dev.xcolorful.cgctactical.client.renderer|
 |---|---|
-|entity.`ThrowableEntityRenderer`||
+|entity.`ThrowableEntityRenderer`|entity.`ThrowableEntityRenderer`|
 |item.`ConsumableItemRenderer`|item.`ConsumableItemRenderer`|
 |item.`FlashShieldItemRenderer`||
 |item.`MeleeItemRenderer`|item.`MeleeItemRenderer`|
