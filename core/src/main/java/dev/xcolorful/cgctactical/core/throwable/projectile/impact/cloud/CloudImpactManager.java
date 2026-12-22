@@ -1,6 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact.cloud;
 
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
+import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.entity.throwable.EffectCloudEntity;
 import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageSplashParticle;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable._CloudData;

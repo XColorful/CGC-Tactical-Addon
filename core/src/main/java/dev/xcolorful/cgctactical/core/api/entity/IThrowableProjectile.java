@@ -1,6 +1,6 @@
-package dev.xcolorful.cgctactical.core.api.entity.throwable;
+package dev.xcolorful.cgctactical.core.api.entity;
 
-import dev.xcolorful.cgctactical.core.api.entity.ILivingCombatant;
+import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectileDataAccess;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.IThrowableProjectileRuntime;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import dev.xcolorful.customgun.core.api.entity.ILivingShooter;

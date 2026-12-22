@@ -1,17 +1,14 @@
 package dev.xcolorful.cgctactical.core.entity.throwable;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectileDataAccess;
-import dev.xcolorful.cgctactical.core.api.entity.throwable.ThrowableProjectilePropertyTag;
+import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
+import dev.xcolorful.cgctactical.core.api.entity.throwable.ThrowableProjectileDataAccessor;
 import dev.xcolorful.cgctactical.core.api.resource.ResourceApi;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.ThrowableProjectileManagerGroup;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
-import dev.xcolorful.customgun.core.util.NBTUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -26,8 +23,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@PureAiGenerated
-public class ThrowableProjectile extends Projectile implements IThrowableProjectile, IThrowableProjectileDataAccess {
+public class ThrowableProjectile extends Projectile implements IThrowableProjectile, ThrowableProjectileDataAccessor {
 
     protected final DataCache dataCache = new DataCache();
     protected final StateCache stateCache = new StateCache();
@@ -102,41 +98,48 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
         this.processTick(tickContext, this, this);
     }
 
+    /**
+     * 优化：原版机制在创建实体后，会先调用 {@link #addAdditionalSaveData}，再调用 {@link #readAdditionalSaveData}
+     * 扩展模组如要手动调用，则先使用 {@link #addAdditionalSaveData} 刷新NBT数据
+     */
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         // ----IThrowableProjectileDataAccess----
-        NBTUtils.setString(compoundTag, ThrowableProjectilePropertyTag.MANAGER_GROUP, this.getManagerGroupTag(this));
-        NBTUtils.setResourceLocation(compoundTag, ThrowableProjectilePropertyTag.THROWABLE_LOCATION, this.getThrowableLocation(this));
-        NBTUtils.setResourceLocation(compoundTag, ThrowableProjectilePropertyTag.THROWABLE_DISPLAY_LOCATION, this.getThrowableDisplayLocation(this));
-        if (this.hasExtraDataTag(this)) NBTUtils.setCompoundTag(compoundTag, ThrowableProjectilePropertyTag.EXTRA_DATA, this.getExtraDataTag(this));
+        this.setManagerGroupTag(compoundTag, this.getManagerGroupTag(this));
+        this.setThrowableLocation(compoundTag, this.getThrowableLocation(this));
+        this.setThrowableDisplayLocation(compoundTag, this.getThrowableDisplayLocation(this));
+        if (this.hasExtraDataTag(this)) this.setExtraDataTag(compoundTag, this.getExtraDataTag(this));
         // ----IThrowableProjectileStateAccess----
-        NBTUtils.setInt(compoundTag, ThrowableProjectilePropertyTag.LIFETIME_TICKS, this.getLifetimeTicks(this));
-        NBTUtils.setFloat(compoundTag, ThrowableProjectilePropertyTag.GRAVITY, this.getGravity(this));
-        NBTUtils.setBoolean(compoundTag, ThrowableProjectilePropertyTag.SHOULD_BOUNCE, this.getShouldBounce(this));
-        NBTUtils.setBoolean(compoundTag, ThrowableProjectilePropertyTag.BROKE_ON_GROUND, this.getBrokeOnGround(this));
-        NBTUtils.setFloat(compoundTag, ThrowableProjectilePropertyTag.BOUNCE_FACTOR, this.getBounceFactor(this));
-        NBTUtils.setFloat(compoundTag, ThrowableProjectilePropertyTag.HIT_DAMAGE, this.getHitDamage(this));
-        NBTUtils.setFloat(compoundTag, ThrowableProjectilePropertyTag.INITIAL_SPEED, this.getInitialSpeed(this));
-        if (this.hasExtraStateTag(this)) NBTUtils.setCompoundTag(compoundTag, ThrowableProjectilePropertyTag.EXTRA_STATE, this.getExtraStateTag(this));
+        this.setLifetimeTicks(compoundTag, this.getLifetimeTicks(this));
+        this.setGravity(compoundTag, this.getGravity(this));
+        this.setShouldBounce(compoundTag, this.getShouldBounce(this));
+        this.setBrokeOnGround(compoundTag, this.getBrokeOnGround(this));
+        this.setBounceFactor(compoundTag, this.getBounceFactor(this));
+        this.setHitDamage(compoundTag, this.getHitDamage(this));
+        this.setInitialSpeed(compoundTag, this.getInitialSpeed(this));
+        if (this.hasExtraStateTag(this)) this.setExtraStateTag(compoundTag, this.getExtraStateTag(this));
     }
+    /**
+     * 手动调用前请用 {@link #addAdditionalSaveData} 刷新NBT数据，并向返回的NBT里修改数据，再调用该方法
+     */
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         // ----IThrowableProjectileDataAccess----
-        this.setManagerGroupTag(this, NBTUtils.getString(compoundTag, ThrowableProjectilePropertyTag.MANAGER_GROUP));
-        this.setThrowableLocation(this, NBTUtils.getResourceLocation(compoundTag, ThrowableProjectilePropertyTag.THROWABLE_LOCATION));
-        this.setThrowableDisplayLocation(this, NBTUtils.getResourceLocation(compoundTag, ThrowableProjectilePropertyTag.THROWABLE_DISPLAY_LOCATION));
-        @Nullable CompoundTag extraDataTag = NBTUtils.getCompoundTag(compoundTag, ThrowableProjectilePropertyTag.EXTRA_DATA); if (extraDataTag != null) this.setExtraDataTag(this, extraDataTag);
+        this.setManagerGroupTag(this, this.getManagerGroupTag(compoundTag));
+        this.setThrowableLocation(this, this.getThrowableLocation(compoundTag));
+        this.setThrowableDisplayLocation(this, this.getThrowableDisplayLocation(compoundTag));
+        @Nullable CompoundTag extraDataTag = this.getExtraDataTag(compoundTag); if (extraDataTag != null) this.setExtraDataTag(this, extraDataTag);
         // ----IThrowableProjectileStateAccess----
-        this.setLifetimeTicks(this, NBTUtils.getInt(compoundTag, ThrowableProjectilePropertyTag.LIFETIME_TICKS));
-        this.setGravity(this, NBTUtils.getFloat(compoundTag, ThrowableProjectilePropertyTag.GRAVITY));
-        this.setShouldBounce(this, NBTUtils.getBoolean(compoundTag, ThrowableProjectilePropertyTag.SHOULD_BOUNCE));
-        this.setBrokeOnGround(this, NBTUtils.getBoolean(compoundTag, ThrowableProjectilePropertyTag.BROKE_ON_GROUND));
-        this.setBounceFactor(this, NBTUtils.getFloat(compoundTag, ThrowableProjectilePropertyTag.BOUNCE_FACTOR));
-        this.setHitDamage(this, NBTUtils.getFloat(compoundTag, ThrowableProjectilePropertyTag.HIT_DAMAGE));
-        this.setInitialSpeed(this, NBTUtils.getFloat(compoundTag, ThrowableProjectilePropertyTag.INITIAL_SPEED));
-        @Nullable CompoundTag extraStateTag = NBTUtils.getCompoundTag(compoundTag, ThrowableProjectilePropertyTag.EXTRA_STATE); if (extraStateTag != null) this.setExtraStateTag(this, extraStateTag);
+        this.setLifetimeTicks(this, this.getLifetimeTicks(compoundTag));
+        this.setGravity(this, this.getGravity(compoundTag));
+        this.setShouldBounce(this, this.getShouldBounce(compoundTag));
+        this.setBrokeOnGround(this, this.getBrokeOnGround(compoundTag));
+        this.setBounceFactor(this, this.getBounceFactor(compoundTag));
+        this.setHitDamage(this, this.getHitDamage(compoundTag));
+        this.setInitialSpeed(this, this.getInitialSpeed(compoundTag));
+        @Nullable CompoundTag extraStateTag = this.getExtraStateTag(compoundTag); if (extraStateTag != null) this.setExtraStateTag(this, extraStateTag);
 
         this.rebuildCache();
     }

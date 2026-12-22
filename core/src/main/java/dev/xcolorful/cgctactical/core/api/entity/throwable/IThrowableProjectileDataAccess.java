@@ -7,7 +7,8 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public interface IThrowableProjectileDataAccess extends IThrowableProjectileStateAccess {
+public interface IThrowableProjectileDataAccess extends IThrowableProjectileNBTAccess,
+        IThrowableProjectileStateAccess {
 
     @Nullable String getManagerGroupTag(Entity throwableProjectile);
     void setManagerGroupTag(Entity throwableProjectile, @Nullable String managerGroupTag);

@@ -1,6 +1,6 @@
 package dev.xcolorful.cgctactical.core.api.throwable.projectile.process;
 
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
+import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.ThrowableProjectileManagerGroup;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.physics.IThrowableProjectilePhysicsRuntime;
 import dev.xcolorful.customgun.core.api.common.McLogicalSide;

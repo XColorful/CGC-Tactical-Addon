@@ -274,3 +274,127 @@ ThrowableProjectileImpactManager getOwner符合复用规则，但要强调是纯
 - [CustomExplosion.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/throwable/projectile/impact/explode/CustomExplosion.java)：`monster.hurt` / `entity.hurt` 均改为 `EntityUtils.hurt`。已全仓搜索确认没有其他直接 `Entity#hurt` 调用。
 
 failure 记录：更新了 [entity-hurt-platform-api-failure.md](../CGC-Tactical-Addon/docs/agent/failure/entity-hurt-platform-api-failure.md)（补充 `CustomExplosion`），并新增 [getter-setter-layout-failure.md](../CGC-Tactical-Addon/docs/agent/failure/getter-setter-layout-failure.md) 与 [world-utils-bypass-failure.md](../CGC-Tactical-Addon/docs/agent/failure/world-utils-bypass-failure.md)。
+
+# 
+
+```
+补ThrowableProjectileProperty ThrowableProjectilePropertyTag
+```
+
+# 
+
+我先对照项目里现有的 Property/PropertyTag 模式与投掷物实体访问接口，确认需要补的内容。
+
+# 
+
+```
+IThrowableProjectile包上移一层
+```
+
+# 
+
+```
+缺了Getter
+```
+
+# 
+
+收到：将 `IThrowableProjectile` 上移一层到 `core.api.entity`，并补上 `IThrowableProjectileGetter`。
+
+已完成，编译通过（`:core` 与 `:forge-compat`）：
+
+- [ThrowableProjectileProperty.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/ThrowableProjectileProperty.java)：按 `GunProjectileProperty` / `ThrowableProperty` 模式补全枚举，覆盖 `MANAGER_GROUP`、位置、`EXTRA_DATA` 及全部状态属性，实现 `ResourceTag`、`fromString`、`get` / `set`。
+- [ThrowableProjectilePropertyTag.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/ThrowableProjectilePropertyTag.java)：从 `api.entity.throwable` 移到 `api.entity` 与属性枚举同包；`@NeedHumanReview` 标注保留，等待你审查移除。`ThrowableProjectile` 的 import 已同步更新。
+- [IThrowableProjectile.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/IThrowableProjectile.java)：上移一层到 `core.api.entity`，已更新所有引用它的 import。
+- [IThrowableProjectileGetter.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/IThrowableProjectileGetter.java)：新增，提供 `fromEntity(@Nullable Entity)` 与 `fromThrowableProjectile(ThrowableProjectile)`。
+
+# 
+
+```
+getter包目录不对，而且还缺了IGunProjectileValueAccess，两个都是entity，需要跟GunProjectile的接口对齐
+```
+
+# 
+
+我先对照 CGC 里 GunProjectile 相关接口的包位置与命名，再调整。
+
+明白：`IThrowableProjectileGetter` 应放到 `core.api.entity.throwable`（对应 CGC 的 `entity.projectile`），并补 `IThrowableProjectileValueAccess` 对齐 `IGunProjectileValueAccess` 的继承层级。
+
+已按 GunProjectile 的接口布局调整，构建通过，未提交：
+
+- [IThrowableProjectileGetter.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/IThrowableProjectileGetter.java)：从 `core.api.entity` 移到 `core.api.entity.throwable`，与 `IThrowableProjectileDataAccess` / `IThrowableProjectileStateAccess` 同包（对应 CGC 的 `entity.projectile`）。
+- [IThrowableProjectileValueAccess.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/IThrowableProjectileValueAccess.java)：新增空标记接口，带 `@ApiStatus.AvailableSince("1.21.6")`，与 `IGunProjectileValueAccess` 一致。
+- [IThrowableProjectileDataAccess.java](../CGC-Tactical-Addon/core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/IThrowableProjectileDataAccess.java)：改为 `extends IThrowableProjectileStateAccess, IThrowableProjectileValueAccess`，对齐 `IGunProjectileDataAccess` 经 `IGunProjectileNBTAccess` 继承 `IGunProjectileValueAccess` 的层级。
+
+# 
+
+```
+addAdditionalSaveData里面写的有问题，缺了GunProjectileNBTAccessor的设计，Throwable接口需要调整
+```
+
+# 
+
+我先对照 CGC 的 `GunProjectileNBTAccessor` / `GunProjectileDataAccessor` 与 `GunProjectile` 的 NBT 存取，检查当前 `ThrowableProjectile` 的实现差异。
+
+已按 CGC `GunProjectile` 的 NBT/Accessor 设计调整 ThrowableProjectile：
+
+- 新增 [ThrowableProjectileValueAccessor.java](core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/ThrowableProjectileValueAccessor.java)
+- 新增 [IThrowableProjectileNBTAccess.java](core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/IThrowableProjectileNBTAccess.java)，提供 `CompoundTag` 级别的全部属性读写方法，继承 `IThrowableProjectileValueAccess`
+- 新增 [ThrowableProjectileNBTAccessor.java](core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/ThrowableProjectileNBTAccessor.java)，通过 `ThrowableProjectileProperty` 的 tag 名与 `NBTUtils` 提供默认实现（含 `INSTANCE`）
+- 新增 [ThrowableProjectileDataAccessor.java](core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/ThrowableProjectileDataAccessor.java)，提供 `Entity` 级别的默认实现
+- [IThrowableProjectileDataAccess.java](core/src/main/java/dev/xcolorful/cgctactical/core/api/entity/throwable/IThrowableProjectileDataAccess.java) 改为 `extends IThrowableProjectileNBTAccess, IThrowableProjectileStateAccess`
+- [ThrowableProjectile.java](core/src/main/java/dev/xcolorful/cgctactical/core/entity/throwable/ThrowableProjectile.java) 改为 `implements IThrowableProjectile, ThrowableProjectileDataAccessor`，`addAdditionalSaveData`/`readAdditionalSaveData` 改为调用 `this.setX(compoundTag, this.getX(this))` / `this.setX(this, this.getX(compoundTag))`，不再直接操作 `NBTUtils` 和 `ThrowableProjectilePropertyTag`，并保留缓存重载与 CGC 同款注释
+- 新增 failure 记录 [nbt-save-bypass-accessor-failure.md](docs/agent/failure/nbt-save-bypass-accessor-failure.md)（引入 commit `6d05fd6a`）
+
+验证：`JAVA_HOME="E:/Software/Minecraft/JDK/jdk-21.0.8" ./gradlew --offline build -x test` 通过（`BUILD SUCCESSFUL`）。改动未提交，请审查。
+
+# 
+
+```
+需要为两个问题总结failure：
+1. 最初复制同构设计时没有做到现在这样
+2. 实体nbt这个写法应该复制CGC的，但是用了nbtutils，没看出来是跨版本编译自动切换inputvalue而零diffs的设计
+```
+
+# 
+
+已将原来的合并记录拆成两份 failure：
+
+- [accessor-layering-not-replicated-failure.md](docs/agent/failure/accessor-layering-not-replicated-failure.md)：最初复制 `GunProjectile` 同构设计时不完整，遗漏了 `NBTAccess`、`NBTAccessor`、`DataAccessor`、`ValueAccessor` 整套访问分层，导致 `IThrowableProjectileDataAccess` 未继承 NBT 访问接口，保存/读取逻辑堆在 `ThrowableProjectile` 中。
+- [entity-nbt-zero-diff-design-missed-failure.md](docs/agent/failure/entity-nbt-zero-diff-design-missed-failure.md)：实体 NBT 保存/读取未复制 CGC 通过属性与 accessor 调用 `NBTUtils` 输入类型重载的写法，未看出该设计使跨版本编译自动切换输入值重载、保持零 diffs 的意图，反而直接硬编码 `NBTUtils` 与 `ThrowableProjectilePropertyTag`。
+
+原先合并的 `entity-nbt-save-bypass-accessor-failure.md` 已删除，避免重复记录。两份新文档未提交。
+
+# 
+
+```
+你需要根据我说的话来总结，我说现在这样，你得在failure里表述出我要表达的意思，不然你之后看了还是不知道为什么failure，应该怎么做
+```
+
+# 
+
+已按你的意思重写两份 failure：
+
+- [accessor-layering-not-replicated-failure.md](docs/agent/failure/accessor-layering-not-replicated-failure.md)：明确写出「最初复制同构设计时没有做到现在这样」的具体含义——只复制了实体类和表层接口，漏掉了 `ValueAccessor` / `NBTAccess` / `NBTAccessor` / `DataAccessor` 完整链路及保存/读取调用点；并写明以后做同构复制时应先看全参考实现链路再整体复制。
+- [entity-nbt-zero-diff-design-missed-failure.md](docs/agent/failure/entity-nbt-zero-diff-design-missed-failure.md)：明确写出实体 NBT 应复制 CGC 写法、但当时直接把 `NBTUtils` 和硬编码 tag 常量当普通工具使用的偏差，并说明 CGC 设计是让 `Entity` / `CompoundTag` 两套输入值重载在跨版本编译期自动切换实现、把版本差异收进 `NBTUtils` 以保持零 diffs，以及正确做法（走 accessor 的 `setX(compoundTag, getX(this))` / `setX(this, getX(compoundTag))` 与 `ThrowableProjectileProperty.getTagName()`）。
+
+两份文档未提交。
+
+# 
+
+```
+表述还是需要调整
+一个failure是没完整复制结构+结构复制的有问题，包括包目录和实现没对上
+另一个你总结的有问题，我添加一个available 1.21.6的接口，你应该能通过查阅其他分支看到这个接口做了什么，1.21.6参数不再是CompoundTag而是换了ValueInput，加nbt和value是为了自动选择重载，而不是在nbtutils里选择
+```
+
+# 
+
+两份 failure 已按你的表述重写：
+
+- [accessor-layering-not-replicated-failure.md](docs/agent/failure/accessor-layering-not-replicated-failure.md)：这份分两部分写清楚了：一是结构未复制完整，缺 `Getter`、`ValueAccess`、`ValueAccessor`、`NBTAccess`、`NBTAccessor`、`DataAccessor` 等；二是结构复制本身也有问题，`IThrowableProjectile`、`ThrowableProjectileProperty`、`ThrowableProjectilePropertyTag`、`IThrowableProjectileGetter` 等的包目录、接口继承与实体调用点未与 CGC 对齐。并写明以后做同构复制应核对并完整照搬现状结构。
+- [entity-nbt-zero-diff-design-missed-failure.md](docs/agent/failure/entity-nbt-zero-diff-design-missed-failure.md)：改为说明 `@AvailableSince("1.21.6")` 的 `ValueAccess` 在 1.21.6+ 分支使用 `ValueInput`/`ValueOutput` 参数，`NBTAccess` 再提供 `CompoundTag` 重载；实体保存/读取统一调用 accessor，由调用点实参类型在编译期自动选择重载，从而跨版本零 diffs，并非在 `NBTUtils` 内部选择重载；同时写明当时未查阅其他分支确认 `ValueAccess` 内容，以及正确做法。
+
+文档未提交。
+
+后台搜索任务已完成，无需额外处理。

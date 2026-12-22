@@ -1,6 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact.explode;
 
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
+import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.config.GrenadeConfig;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable._ExplodeData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;

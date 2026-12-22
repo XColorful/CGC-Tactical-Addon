@@ -1,6 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact.stun;
 
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
+import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.init.registry.ModEffects;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable._StunData;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable.stun._BlindData;

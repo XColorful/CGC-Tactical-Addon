@@ -1,7 +1,7 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.process;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.entity.throwable.IThrowableProjectile;
+import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessManager;
 import net.minecraft.world.entity.Entity;
 
