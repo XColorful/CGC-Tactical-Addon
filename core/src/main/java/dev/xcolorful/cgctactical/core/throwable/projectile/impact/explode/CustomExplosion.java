@@ -27,7 +27,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-@PureAiGenerated
+/**
+ * 跟 {@link dev.xcolorful.customgun.core.projectile.impact._TempExplode} 坐一桌
+ */
+@PureAiGenerated(comments = "待CGC提一个公共爆炸类实现")
 public class CustomExplosion extends Explosion {
 
     private final Level level;
