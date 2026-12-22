@@ -20,7 +20,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE, ElementType.METHOD})
 public @interface PureAiGenerated {
     /**
-     * 注释说明
+     * 注释说明，面向人工后续维护和扩展模组作者
      */
     String[] comments() default {};
 }
