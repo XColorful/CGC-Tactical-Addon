@@ -6,16 +6,17 @@ import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageNearbyExpl
 import dev.xcolorful.cgctactical.core.util.SendUtils;
 import dev.xcolorful.customgun.core.util.EntityUtils;
 import dev.xcolorful.customgun.core.util.Mth;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -33,9 +35,9 @@ import java.util.Set;
  * 跟 {@link dev.xcolorful.customgun.core.projectile.impact._TempExplode} 坐一桌
  */
 @PureAiGenerated(comments = "待CGC提一个公共爆炸类实现")
-public class CustomExplosion extends Explosion {
+public class CustomExplosion extends ServerExplosion {
 
-    private final Level level;
+    private final ServerLevel level;
     private final double x;
     private final double y;
     private final double z;
@@ -51,10 +53,10 @@ public class CustomExplosion extends Explosion {
     private double screenShakeAmplitude = 50;
     private float destroyMultiplier = 1.0f;
 
-    public CustomExplosion(Level pLevel, @Nullable Entity pSource, @Nullable DamageSource source, @Nullable ExplosionDamageCalculator pDamageCalculator,
+    public CustomExplosion(ServerLevel pLevel, @Nullable Entity pSource, @Nullable DamageSource source, @Nullable ExplosionDamageCalculator pDamageCalculator,
                            double damage, double pToBlowX, double pToBlowY, double pToBlowZ, float pRadius,
                            Explosion.BlockInteraction pBlockInteraction) {
-        super(pLevel, pSource, source, null, pToBlowX, pToBlowY, pToBlowZ, pRadius, false, pBlockInteraction, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
+        super(pLevel, pSource, source, pDamageCalculator, new Vec3(pToBlowX, pToBlowY, pToBlowZ), pRadius, false, pBlockInteraction);
         this.level = pLevel;
         this.source = pSource;
         this.radius = pRadius;
@@ -66,7 +68,7 @@ public class CustomExplosion extends Explosion {
         this.damage = damage;
     }
 
-    public CustomExplosion(Level pLevel, @NotNull Entity pSource, double damage, float pRadius, Explosion.BlockInteraction pBlockInteraction) {
+    public CustomExplosion(ServerLevel pLevel, @NotNull Entity pSource, double damage, float pRadius, Explosion.BlockInteraction pBlockInteraction) {
         this(pLevel, pSource, null, null, damage, pSource.getX(), pSource.getY(), pSource.getZ(), pRadius, pBlockInteraction);
     }
 
@@ -145,7 +147,7 @@ public class CustomExplosion extends Explosion {
             }
         }
 
-        this.getToBlow().addAll(set);
+        List<BlockPos> blocks = new ArrayList<>(set);
 
         float diameter = this.radius * 2.0F;
         int x0 = Mth.floor(this.x - (double) diameter - 1.0D);
@@ -155,7 +157,7 @@ public class CustomExplosion extends Explosion {
         int z0 = Mth.floor(this.z - (double) diameter - 1.0D);
         int z1 = Mth.floor(this.z + (double) diameter + 1.0D);
         List<Entity> list = this.level.getEntities(this.source, new AABB(x0, y0, z0, x1, y1, z1));
-        EventHooks.onExplosionDetonate(this.level, this, list, diameter);
+        EventHooks.onExplosionDetonate(this.level, this, list, blocks);
         Vec3 position = new Vec3(this.x, this.y, this.z);
 
         for (Entity entity : list) {
@@ -168,7 +170,7 @@ public class CustomExplosion extends Explosion {
                     double distance = Math.sqrt(xDistance * xDistance + yDistance * yDistance + zDistance * zDistance);
 
                     if (distance != 0.0D) {
-                        double seenPercent = Mth.clamp(getSeenPercent(position, entity), 0.01, Double.POSITIVE_INFINITY);
+                        double seenPercent = Mth.clamp(ServerExplosion.getSeenPercent(position, entity), 0.01, Double.POSITIVE_INFINITY);
                         double damagePercent = (1.0D - distanceRate) * seenPercent;
                         double damageFinal = (damagePercent * damagePercent + damagePercent) * damage / 2.0;
 
@@ -184,6 +186,18 @@ public class CustomExplosion extends Explosion {
                     }
                 }
             }
+        }
+
+        if (this.getBlockInteraction() != Explosion.BlockInteraction.KEEP) {
+            this.interactWithBlocks(blocks);
+        }
+    }
+
+    private void interactWithBlocks(List<BlockPos> blocks) {
+        Util.shuffle(blocks, this.level.random);
+        for (BlockPos blockpos : blocks) {
+            this.level.getBlockState(blockpos).onExplosionHit(this.level, blockpos, this,
+                    (stack, dropPos) -> Block.popResource(this.level, dropPos, stack));
         }
     }
 }
