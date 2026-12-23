@@ -7,6 +7,7 @@ import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.api.init.registry.IRegistrar;
 import dev.xcolorful.customgun.core.api.init.registry.IRegistryObject;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 
@@ -21,7 +22,7 @@ public class ModEntities {
                     .clientTrackingRange(10)
                     .updateInterval(4)
                     .setShouldReceiveVelocityUpdates(false)
-            .build(CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation().getPath())
+            .build(CustomGun.getMcRegistry().createResourceKey(Registries.ENTITY_TYPE, CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation()))
     );
 
     public static final IRegistryObject<EntityType<EffectCloudEntity>> EFFECT_CLOUD = ENTITY_TYPES.register(CustomEntityType.EFFECT_CLOUD.getRegistryLocation().getPath(), () -> EntityType.Builder
@@ -32,6 +33,6 @@ public class ModEntities {
                     .noSummon()
                     .clientTrackingRange(10)
                     .updateInterval(Integer.MAX_VALUE)
-            .build(CustomEntityType.EFFECT_CLOUD.getRegistryLocation().getPath())
+            .build(CustomGun.getMcRegistry().createResourceKey(Registries.ENTITY_TYPE, CustomEntityType.EFFECT_CLOUD.getRegistryLocation()))
     );
 }
