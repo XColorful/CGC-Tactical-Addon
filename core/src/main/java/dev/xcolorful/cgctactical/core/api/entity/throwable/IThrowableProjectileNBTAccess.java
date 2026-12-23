@@ -3,8 +3,6 @@ package dev.xcolorful.cgctactical.core.api.entity.throwable;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,44 +53,4 @@ public interface IThrowableProjectileNBTAccess extends IThrowableProjectileValue
     boolean hasExtraStateTag(CompoundTag throwableProjectileCustomDataTag);
     @Nullable CompoundTag getExtraStateTag(CompoundTag throwableProjectileCustomDataTag);
     void setExtraStateTag(CompoundTag throwableProjectileCustomDataTag, CompoundTag extraStateTag);
-
-    // --------ValueInput / ValueOutput--------
-
-    @Nullable String getManagerGroupTag(ValueInput throwableProjectileCustomDataTag);
-    void setManagerGroupTag(ValueOutput throwableProjectileCustomDataTag, String managerGroupTag);
-
-    @NotNull Identifier getThrowableLocation(ValueInput throwableProjectileCustomDataTag);
-    void setThrowableLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableLocation);
-
-    @NotNull Identifier getThrowableDisplayLocation(ValueInput throwableProjectileCustomDataTag);
-    void setThrowableDisplayLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableDisplayLocation);
-
-    boolean hasExtraDataTag(ValueInput throwableProjectileCustomDataTag);
-    @Nullable CompoundTag getExtraDataTag(ValueInput throwableProjectileCustomDataTag);
-    void setExtraDataTag(ValueOutput throwableProjectileCustomDataTag, CompoundTag extraDataTag);
-
-    int getLifetimeTicks(ValueInput throwableProjectileCustomDataTag);
-    void setLifetimeTicks(ValueOutput throwableProjectileCustomDataTag, int lifetimeTicks);
-
-    float getGravity(ValueInput throwableProjectileCustomDataTag);
-    void setGravity(ValueOutput throwableProjectileCustomDataTag, float gravity);
-
-    boolean getShouldBounce(ValueInput throwableProjectileCustomDataTag);
-    void setShouldBounce(ValueOutput throwableProjectileCustomDataTag, boolean shouldBounce);
-
-    boolean getBrokeOnGround(ValueInput throwableProjectileCustomDataTag);
-    void setBrokeOnGround(ValueOutput throwableProjectileCustomDataTag, boolean brokeOnGround);
-
-    float getBounceFactor(ValueInput throwableProjectileCustomDataTag);
-    void setBounceFactor(ValueOutput throwableProjectileCustomDataTag, float bounceFactor);
-
-    float getHitDamage(ValueInput throwableProjectileCustomDataTag);
-    void setHitDamage(ValueOutput throwableProjectileCustomDataTag, float hitDamage);
-
-    float getInitialSpeed(ValueInput throwableProjectileCustomDataTag);
-    void setInitialSpeed(ValueOutput throwableProjectileCustomDataTag, float initialSpeed);
-
-    boolean hasExtraStateTag(ValueInput throwableProjectileCustomDataTag);
-    @Nullable CompoundTag getExtraStateTag(ValueInput throwableProjectileCustomDataTag);
-    void setExtraStateTag(ValueOutput throwableProjectileCustomDataTag, CompoundTag extraStateTag);
 }
