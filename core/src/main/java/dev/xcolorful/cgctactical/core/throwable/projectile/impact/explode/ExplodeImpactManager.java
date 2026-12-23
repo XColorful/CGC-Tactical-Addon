@@ -5,6 +5,7 @@ import dev.xcolorful.cgctactical.core.config.GrenadeConfig;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable._ExplodeData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.ThrowableProjectileImpactManager;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -51,7 +52,7 @@ public class ExplodeImpactManager extends ThrowableProjectileImpactManager {
         double x = throwableProjectile.getX();
         double y = throwableProjectile.getY();
         double z = throwableProjectile.getZ();
-        serverLevel.sendParticles(ParticleTypes.FLASH, x, y + 0.5, z, 50, 0.2, 0.2, 0.2, 20);
+        serverLevel.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), x, y + 0.5, z, 50, 0.2, 0.2, 0.2, 20);
         serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y + 1, z, 5, 0.7, 0.7, 0.7, 1);
     }
 }
