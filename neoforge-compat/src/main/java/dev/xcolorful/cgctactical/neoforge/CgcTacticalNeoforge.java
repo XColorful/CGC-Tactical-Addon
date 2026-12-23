@@ -2,8 +2,11 @@ package dev.xcolorful.cgctactical.neoforge;
 
 import dev.xcolorful.cgctactical.CgcTactical;
 import dev.xcolorful.cgctactical.core.init.registry.ModCreativeTabs;
+import dev.xcolorful.cgctactical.core.init.registry.ModEffects;
+import dev.xcolorful.cgctactical.core.init.registry.ModEntities;
 import dev.xcolorful.cgctactical.core.init.registry.ModItems;
 import dev.xcolorful.cgctactical.core.init.registry.ModParticles;
+import dev.xcolorful.cgctactical.core.init.registry.ModSounds;
 import dev.xcolorful.cgctactical.core.network.NetworkHandler;
 import dev.xcolorful.cgctactical.neoforgeclient.CgcTacticalNeoforgeClient;
 import dev.xcolorful.customgun.core.api.common.McSide;
@@ -30,6 +33,9 @@ public class CgcTacticalNeoforge {
         ModItems.ITEMS.registerAll(modEventBus);
         ModCreativeTabs.TABS.registerAll(modEventBus);
         ModParticles.PARTICLE_TYPES.registerAll(modEventBus);
+        ModEntities.ENTITY_TYPES.registerAll(modEventBus);
+        ModEffects.EFFECTS.registerAll(modEventBus);
+        ModSounds.SOUNDS.registerAll(modEventBus);
 
         if (mcSide == McSide.CLIENT) {
             _CgcTacticalNeoforgeClient.init();
