@@ -6,7 +6,10 @@ import dev.xcolorful.cgctactical.core.resource.data.data.throwable._StunData;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable.stun._BlindData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.ThrowableProjectileImpactManager;
+import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.util.RayTraceUtils;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -64,14 +67,16 @@ public class StunImpactManager extends ThrowableProjectileImpactManager {
             if (this.hasLineOfSight(starter, target.level(), eyes, origin)) {
                 int durationBlinded = this.calcBlindDuration(stunData, distance, angle);
                 if (durationBlinded > 0) {
-                    target.addEffect(new MobEffectInstance(ModEffects.BLIND.get(), durationBlinded, 0, false, false));
+                    Holder<MobEffect> blind = CustomGun.getMcRegistry().getMobEffect_orHolder(ModEffects.BLIND.getRegistryName());
+                    target.addEffect(new MobEffectInstance(blind, durationBlinded, 0, false, false));
                 }
             }
         }
 
         int durationDeafened = this.calcDeafenedDuration(stunData, distance);
         if (durationDeafened > 0) {
-            target.addEffect(new MobEffectInstance(ModEffects.DEAFENED.get(), durationDeafened, 0, false, false));
+            Holder<MobEffect> deafened = CustomGun.getMcRegistry().getMobEffect_orHolder(ModEffects.DEAFENED.getRegistryName());
+            target.addEffect(new MobEffectInstance(deafened, durationDeafened, 0, false, false));
         }
     }
 
