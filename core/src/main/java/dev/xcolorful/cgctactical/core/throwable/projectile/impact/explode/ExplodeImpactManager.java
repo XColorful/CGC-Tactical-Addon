@@ -9,7 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class ExplodeImpactManager extends ThrowableProjectileImpactManager {
@@ -42,7 +42,7 @@ public class ExplodeImpactManager extends ThrowableProjectileImpactManager {
         explosion.setScreenShakeTime(explodeData.getScreenShakeTime());
         explosion.setDestroyMultiplier(explodeData.getDestroyMultiplier());
 
-        if (ForgeEventFactory.onExplosionStart(throwableProjectile.level(), explosion)) {
+        if (EventHooks.onExplosionStart(throwableProjectile.level(), explosion)) {
             return;
         }
         explosion.explode();
