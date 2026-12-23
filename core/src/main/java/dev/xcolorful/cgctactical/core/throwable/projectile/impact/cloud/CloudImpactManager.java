@@ -63,7 +63,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
         cloud.setDuration(cloudData.getDuration());
         cloud.setWaitTime(cloudData.getWaitTime());
         @Nullable ParticleOptions particle = toParticleOptions(cloudData.getParticlesLocation());
-        if (particle != null) cloud.setParticle(particle);
+        if (particle != null) cloud.setCustomParticle(particle);
         cloud.setIgnite(cloudData.isIgnite());
         cloud.setIgniteTime(cloudData.getIgniteTime());
         cloud.setExtinguishBySmoke(cloudData.isExtinguishBySmoke());
