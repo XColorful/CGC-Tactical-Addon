@@ -22,7 +22,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -157,7 +157,7 @@ public class CustomExplosion extends ServerExplosion {
         int z0 = Mth.floor(this.z - (double) diameter - 1.0D);
         int z1 = Mth.floor(this.z + (double) diameter + 1.0D);
         List<Entity> list = this.level.getEntities(this.source, new AABB(x0, y0, z0, x1, y1, z1));
-        EventHooks.onExplosionDetonate(this.level, this, list, blocks);
+        onExplosionDetonate(this.level, this, list, blocks);
         Vec3 position = new Vec3(this.x, this.y, this.z);
 
         for (Entity entity : list) {
@@ -201,5 +201,10 @@ public class CustomExplosion extends ServerExplosion {
             this.level.getBlockState(blockpos).onExplosionHit(this.level, blockpos, this,
                     (stack, dropPos) -> Block.popResource(this.level, dropPos, stack));
         }
+    }
+
+    @ApiStatus.Internal
+    public static void onExplosionDetonate(ServerLevel level, CustomExplosion explosion, List<Entity> list, List<BlockPos> blocks) {
+        // mixin注入点
     }
 }
