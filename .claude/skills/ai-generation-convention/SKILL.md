@@ -57,7 +57,7 @@ description: 涉及 CGC Tactical Addon 仓库的任何修改都必须先阅读�
 - 辅助提交（含 merge、冲突解决等简单提交）不加 `Co-Authored-By` 尾注
 
 当用户明确指出长自动任务，连续多个 commit 时：
-- 每个 commit 的消息添加 `Co-Authored-By` 尾注
+- 每个 commit 的消息添加 `Co-Authored-By` 尾注，署名统一写 `Claude Code`，不使用具体 Claude 模型名（如 `Claude Sonnet`、`Claude Opus`）
 - 开工前阅读 `.claude/skills/ai-failure/skills/task-alignment-and-planning/SKILL.md`（或加载对应 skill）：对齐范围、PR 拆分、LRTactical 对照与 CGC 上游依赖
 - 编码中涉及同构复制/参照现有实现时阅读 `isomorphic-copy-protocol`；涉及平台 API、命名、数据与代码风格时阅读 `project-conventions-and-wrappers`，并按需加载项目既有 convention skill/文档
 - 完成前阅读 `completion-audit`：逐项核对 TODO/需求、占位项、资源、文档与测试，显式汇报阻塞/暂缓/未验证项
