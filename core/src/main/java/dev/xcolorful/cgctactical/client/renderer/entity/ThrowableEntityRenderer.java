@@ -47,7 +47,8 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile,
     @Override
     public boolean shouldRender(@NotNull ThrowableProjectile throwableProjectile,
                                 @NotNull Frustum frustum,
-                                double camX, double camY, double camZ) {
+                                double camX, double camY, double camZ,
+                                float partialTicks) {
         AABB aabb = ClientEntityUtils.getBoundingBoxForCulling(throwableProjectile).inflate(0.5);
         if (aabb.hasNaN() || aabb.getSize() == 0.0) {
             aabb = new AABB(throwableProjectile.getX() - 2.0, throwableProjectile.getY() - 2.0, throwableProjectile.getZ() - 2.0,
