@@ -9,12 +9,15 @@ import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.client.util.ClientEntityUtils;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
+import net.minecraft.client.Minecraft;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -56,6 +59,20 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile,
     }
 
     @Override
+    public void submit(@NotNull ThrowableEntityRenderState state,
+                       @NotNull PoseStack poseStack,
+                       @NotNull SubmitNodeCollector nodeCollector,
+                       @NotNull CameraRenderState cameraRenderState) {
+        super.submit(state, poseStack, nodeCollector, cameraRenderState);
+
+        ClientRenderHelper.FirstPersonArmHelper.setFirstPersonArmCollector(nodeCollector);
+        try {
+            this.render(state, poseStack, Minecraft.getInstance().renderBuffers().bufferSource(), state.lightCoords);
+        } finally {
+            ClientRenderHelper.FirstPersonArmHelper.setFirstPersonArmCollector(null);
+        }
+    }
+
     public void render(@NotNull ThrowableEntityRenderState state,
                        @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer,
