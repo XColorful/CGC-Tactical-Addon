@@ -2,7 +2,7 @@ package dev.xcolorful.cgctactical.core.api.entity.throwable;
 
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
@@ -16,14 +16,14 @@ public interface IThrowableProjectileNBTAccess extends IThrowableProjectileValue
     /**
      * 获取投掷物资源位置，如不存在则返回 {@link ResourceTag#NULL_LOCATION}
      */
-    @NotNull ResourceLocation getThrowableLocation(CompoundTag throwableProjectileCustomDataTag);
-    void setThrowableLocation(CompoundTag throwableProjectileCustomDataTag, ResourceLocation throwableLocation);
+    @NotNull Identifier getThrowableLocation(CompoundTag throwableProjectileCustomDataTag);
+    void setThrowableLocation(CompoundTag throwableProjectileCustomDataTag, Identifier throwableLocation);
 
     /**
      * 获取NBT指定的ThrowableDisplay，如无则返回 {@link ResourceTag#NULL_LOCATION}
      */
-    @NotNull ResourceLocation getThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag);
-    void setThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag, ResourceLocation throwableDisplayLocation);
+    @NotNull Identifier getThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag);
+    void setThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag, Identifier throwableDisplayLocation);
 
     boolean hasExtraDataTag(CompoundTag throwableProjectileCustomDataTag);
     @Nullable CompoundTag getExtraDataTag(CompoundTag throwableProjectileCustomDataTag);
@@ -61,11 +61,11 @@ public interface IThrowableProjectileNBTAccess extends IThrowableProjectileValue
     @Nullable String getManagerGroupTag(ValueInput throwableProjectileCustomDataTag);
     void setManagerGroupTag(ValueOutput throwableProjectileCustomDataTag, String managerGroupTag);
 
-    @NotNull ResourceLocation getThrowableLocation(ValueInput throwableProjectileCustomDataTag);
-    void setThrowableLocation(ValueOutput throwableProjectileCustomDataTag, ResourceLocation throwableLocation);
+    @NotNull Identifier getThrowableLocation(ValueInput throwableProjectileCustomDataTag);
+    void setThrowableLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableLocation);
 
-    @NotNull ResourceLocation getThrowableDisplayLocation(ValueInput throwableProjectileCustomDataTag);
-    void setThrowableDisplayLocation(ValueOutput throwableProjectileCustomDataTag, ResourceLocation throwableDisplayLocation);
+    @NotNull Identifier getThrowableDisplayLocation(ValueInput throwableProjectileCustomDataTag);
+    void setThrowableDisplayLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableDisplayLocation);
 
     boolean hasExtraDataTag(ValueInput throwableProjectileCustomDataTag);
     @Nullable CompoundTag getExtraDataTag(ValueInput throwableProjectileCustomDataTag);
