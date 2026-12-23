@@ -179,7 +179,7 @@ public class CustomExplosion extends Explosion {
                         }
 
                         if (fireTime > 0) {
-                            entity.setSecondsOnFire(fireTime);
+                            entity.igniteForSeconds(fireTime);
                         }
                     }
                 }
