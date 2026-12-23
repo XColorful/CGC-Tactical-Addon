@@ -116,7 +116,7 @@ public class CustomExplosion extends ServerExplosion {
                         d0 /= d3;
                         d1 /= d3;
                         d2 /= d3;
-                        float f = this.radius * (0.4F + this.level.random.nextFloat() * 0.3F) * destroyMultiplier;
+                        float f = this.radius * (0.4F + this.level.getRandom().nextFloat() * 0.3F) * destroyMultiplier;
                         double d4 = this.x;
                         double d6 = this.y;
                         double d8 = this.z;
@@ -196,7 +196,7 @@ public class CustomExplosion extends ServerExplosion {
     }
 
     private void interactWithBlocks(List<BlockPos> blocks) {
-        Util.shuffle(blocks, this.level.random);
+        Util.shuffle(blocks, this.level.getRandom());
         for (BlockPos blockpos : blocks) {
             this.level.getBlockState(blockpos).onExplosionHit(this.level, blockpos, this,
                     (stack, dropPos) -> Block.popResource(this.level, dropPos, stack));
