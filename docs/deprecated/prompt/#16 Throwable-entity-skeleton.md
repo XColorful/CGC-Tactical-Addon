@@ -717,3 +717,70 @@ addAdditionalSaveData里面写的有问题，缺了GunProjectileNBTAccessor的�
 
 ## 未验证项
 仅完成各分支编译验证，未进行游戏内运行测试；NeoForge 侧 spawn data、渲染显示和爆炸/药水效果的实际运行时行为仍需实机确认。
+
+# 
+
+```
+core里两个import net.minecraftforge要像MeleeAttackManager#onCriticalHit这样做mixin注入点，core里面不能含forgeimport
+否则1.20.2里同时编译forge和neoforge，neoforge会出问题
+ValueInput像GunProjectileValueAccessor单独做一个类，不要跟在NBTAccessor下面，接到interface名后面
+继续完成同步
+```
+
+# 
+
+Next, I'll refactor the explosion hooks: strip the Forge imports from core, add api-status mixin injection hooks in CustomExplosion and ExplodeImpactManager, and switch the call sites to those hooks.
+
+# 
+
+```
+这个改动要从core1.20.1分支开始全版本同步，而不只是从1.20.2开始
+```
+
+# 
+
+The build verification is running in the background. While it runs, I'm checking that the ValueAccess split is complete on every 1.21.6+ branch.
+
+全版本同步已完成。所有改动都在本地提交，尚未推送，并且只做了编译验证，尚未做游戏内运行时测试。
+
+### 主要调整
+- **从 `core1.20.1` 发起爆炸事件重构**：在 core 中新增 `ExplodeImpactManager.onExplosionStart(...)` 和 `CustomExplosion.onExplosionDetonate(...)` 两个静态注入点，移除了 core 内的 `net.minecraftforge` import；Forge 侧通过 `forge-compat` 的 mixin 调用 `ForgeEventFactory`。
+- **NeoForge 侧适配拆分**：在 `1.20.2` 和 `1.20.4` 的 `neoforge-compat` 中使用 `EventHooks` 的 `(Level, Explosion, ...)` 签名；在 `1.21.4+` 的 `neoforge-compat` 中使用 `(ServerLevel, CustomExplosion, ...)` 签名。其余 NeoForge 分支通过 cherry-pick 同步。
+- **ValueAccess 拆分**：在 `1.21.6+` 分支将 `ValueInput`、`ValueOutput` 方法从 `IThrowableProjectileNBTAccess`、`ThrowableProjectileNBTAccessor` 拆入独立的 `IThrowableProjectileValueAccess`、`ThrowableProjectileValueAccessor`；`1.21.11+` 保持 `Identifier` 适配。
+- **提交规范**：按你的要求清理了所有相关提交，统一使用 `Co-Authored-By: Claude Code <noreply@anthropic.com>`；修正了 `1.20.4` 上残留的 4 个旧署名提交。
+- **分支同步**：从 `core1.20.1` 的提交 `9d4b28d` 合并同步到全部版本分支；`1.20.1` 分支已快进到同一提交。
+
+### 编译验证
+以下分支全部 `compileJava` 通过，工作区干净：
+
+- `core1.20.1`、`1.20.1`
+- `1.20.2`、`1.20.4`
+- `1.21.1forge`、`1.21.1neoforge`
+- `1.21.4neoforge`、`1.21.6neoforge`、`1.21.10neoforge`、`1.21.11neoforge`
+- `26.1.xneoforge`、`26.1.2neoforge`、`26.2neoforge`、`26.3neoforge`、`26.4neoforge`
+
+其中 `1.20.4` 因 Gradle 离线缓存缺少 `brigadier` 资源，改为联网执行 `compileJava` 后通过。
+
+### 新增平台 API 使用说明
+- `forge-compat` mixin 使用 `net.minecraftforge.event.ForgeEventFactory`。
+- `neoforge-compat` mixin 使用 `net.neoforged.neoforge.event.EventHooks`。
+- `1.21.6+` 的 ValueAccess API 直接使用 `ValueInput`、`ValueOutput` 及 `ResourceLocation.CODEC`、`Identifier.CODEC`。这是新增在 core API 层的平台类型，是否需要用兼容封装包一层由你决定。
+
+当前所有提交均保留在本地，等待你复核；按约定未执行 push。
+
+# 
+
+```
+ThrowableProjectileValueAccessor全部复用CGC的NBTUtils，跟GunProjectile一样
+```
+
+# 
+
+我先确认 CGC 的 `GunProjectileValueAccessor` 与 `NBTUtils` 现有方法，再统一改写 `1.21.6+` 分支的 `ThrowableProjectileValueAccessor` 并同步到所有高版本分支。
+
+`ThrowableProjectileValueAccessor` 已参照 `GunProjectileValueAccessor` 改为全部通过 `NBTUtils.Value` 读写，不再直接调用 `ValueInput`/`ValueOutput` 方法。
+
+- **ResourceLocation 分支**（`1.21.6`、`1.21.10`）：已提交 `Port #16 to 1.21.6`。
+- **Identifier 分支**（`1.21.11`、`26.1.x`、`26.1.2`、`26.2`、`26.3`、`26.4`）：已提交 `Port #16 to 1.21.11`。
+- 8 个分支均已通过 `compileJava`，工作区干净；低版本分支未受影响。
+- 提交仍在本地，未推送。
