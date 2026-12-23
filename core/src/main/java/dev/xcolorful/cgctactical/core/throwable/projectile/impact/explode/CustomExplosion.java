@@ -7,6 +7,8 @@ import dev.xcolorful.cgctactical.core.util.SendUtils;
 import dev.xcolorful.customgun.core.util.EntityUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -52,7 +54,7 @@ public class CustomExplosion extends Explosion {
     public CustomExplosion(Level pLevel, @Nullable Entity pSource, @Nullable DamageSource source, @Nullable ExplosionDamageCalculator pDamageCalculator,
                            double damage, double pToBlowX, double pToBlowY, double pToBlowZ, float pRadius,
                            Explosion.BlockInteraction pBlockInteraction) {
-        super(pLevel, pSource, source, null, pToBlowX, pToBlowY, pToBlowZ, pRadius, false, pBlockInteraction);
+        super(pLevel, pSource, source, null, pToBlowX, pToBlowY, pToBlowZ, pRadius, false, pBlockInteraction, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
         this.level = pLevel;
         this.source = pSource;
         this.radius = pRadius;
@@ -95,7 +97,7 @@ public class CustomExplosion extends Explosion {
         if (!this.level.isClientSide()) {
             if (this.source != null) {
                 SendUtils.sendMessageToNearbyPlayers(this.source,
-                        new S2CMessageNearbyExplosion(this.getPosition(), (float) screenShakeTime, this.radius * 2, (float) screenShakeAmplitude));
+                        new S2CMessageNearbyExplosion(new Vec3(this.x, this.y, this.z), (float) screenShakeTime, this.radius * 2, (float) screenShakeAmplitude));
             }
         }
         this.level.gameEvent(this.source, GameEvent.EXPLODE, new Vec3(this.x, this.y, this.z));
@@ -157,7 +159,7 @@ public class CustomExplosion extends Explosion {
         Vec3 position = new Vec3(this.x, this.y, this.z);
 
         for (Entity entity : list) {
-            if (!entity.ignoreExplosion()) {
+            if (!entity.ignoreExplosion(this)) {
                 double distanceRate = Math.sqrt(entity.distanceToSqr(position)) / (double) diameter;
                 if (distanceRate <= 1.0D) {
                     double xDistance = entity.getX() - this.x;
