@@ -7,7 +7,7 @@ import dev.xcolorful.cgctactical.core.api.throwable.projectile.impact.IThrowable
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.physics.IThrowableProjectilePhysicsRuntime;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public interface IThrowableProjectileRuntime extends
@@ -21,8 +21,8 @@ public interface IThrowableProjectileRuntime extends
      */
     final class DataCache {
         public @Nullable String managerGroupTag;
-        public @Nullable ResourceLocation throwableLocation;
-        public @Nullable ResourceLocation throwableDisplayLocation;
+        public @Nullable Identifier throwableLocation;
+        public @Nullable Identifier throwableDisplayLocation;
         public @Nullable CompoundTag extraDataTag;
         public DataCache() {
         }
