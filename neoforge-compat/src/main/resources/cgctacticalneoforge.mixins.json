@@ -6,7 +6,9 @@
   "mixins": [
     "entity.ThrowableProjectileMixin",
     "item.MeleeItemMixin",
-    "item.ThrowableItemMixin"
+    "item.ThrowableItemMixin",
+    "throwable.explode.CustomExplosionMixin",
+    "throwable.explode.ExplodeImpactManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
