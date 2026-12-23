@@ -9,12 +9,14 @@ import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInsta
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.ThrowableProjectileImpactManager;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
 import dev.xcolorful.customgun.CustomGun;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -91,23 +93,24 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
             }
         }
 
-        int color = net.minecraft.world.item.alchemy.PotionUtils.getColor(toMobEffectInstances(cloudData));
+        int color = PotionContents.getColor(toMobEffectInstances(cloudData));
         SendUtils.sendMessageToNearbyPlayers(throwableProjectile,
                 new S2CMessageSplashParticle(throwableProjectile.blockPosition(), color));
     }
 
     private void applySplashEffects(Entity throwableProjectile, LivingEntity entity, double d, Entity source, _CloudData cloudData) {
         for (_EffectData effectData : cloudData.getEffects()) {
-            @Nullable MobEffect mobEffect = CustomGun.getMcRegistry().getMobEffect(effectData.getEffectLocation());
-            if (mobEffect == null) continue;
-            MobEffectInstance effect = new MobEffectInstance(mobEffect, effectData.getDuration(), effectData.getAmplifier(),
+            @Nullable Holder<MobEffect> mobEffectHolder = CustomGun.getMcRegistry().getMobEffect_orHolder(effectData.getEffectLocation());
+            if (mobEffectHolder == null) continue;
+            MobEffect mobEffect = mobEffectHolder.value();
+            MobEffectInstance effect = new MobEffectInstance(mobEffectHolder, effectData.getDuration(), effectData.getAmplifier(),
                     false, effectData.isVisible(), effectData.isShowIcon());
 
             if (mobEffect.isInstantenous()) {
                 mobEffect.applyInstantenousEffect(throwableProjectile, _getOwner(throwableProjectile), entity, effect.getAmplifier(), d);
             } else {
                 int adjustedDuration = effect.mapDuration(duration -> (int) (d * duration + 0.5D));
-                MobEffectInstance adjustedEffect = new MobEffectInstance(mobEffect, adjustedDuration,
+                MobEffectInstance adjustedEffect = new MobEffectInstance(mobEffectHolder, adjustedDuration,
                         effect.getAmplifier(), effect.isAmbient(), effect.isVisible());
                 if (!adjustedEffect.endsWithin(20)) {
                     entity.addEffect(adjustedEffect, source);
@@ -115,7 +118,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
             }
         }
         if (cloudData.isIgnite() && !entity.fireImmune()) {
-            entity.setSecondsOnFire(cloudData.getIgniteTime());
+            entity.igniteForSeconds(cloudData.getIgniteTime());
         }
     }
 
@@ -123,7 +126,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
 
     @Nullable
     protected static MobEffectInstance toMobEffectInstance(_EffectData effectData) {
-        @Nullable MobEffect mobEffect = CustomGun.getMcRegistry().getMobEffect(effectData.getEffectLocation());
+        @Nullable Holder<MobEffect> mobEffect = CustomGun.getMcRegistry().getMobEffect_orHolder(effectData.getEffectLocation());
         if (mobEffect == null) return null;
         return new MobEffectInstance(mobEffect, effectData.getDuration(), effectData.getAmplifier(),
                 false, effectData.isVisible(), effectData.isShowIcon());
