@@ -21,7 +21,7 @@ public class ModEntities {
                     .noSave()
                     .clientTrackingRange(10)
                     .updateInterval(4)
-                    .setShouldReceiveVelocityUpdates(false)
+                    .dontTrackDeltas()
             .build(CustomGun.getMcRegistry().createResourceKey(Registries.ENTITY_TYPE, CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation()))
     );
 

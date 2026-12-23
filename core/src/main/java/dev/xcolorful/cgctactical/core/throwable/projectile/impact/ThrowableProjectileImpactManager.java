@@ -133,9 +133,8 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             Vec3 hitPos = blockHitResult.getLocation();
 
             // TODO 未来可能要统一提取play sound方式
-            level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
-                    level.getBlockState(blockHitResult.getBlockPos()).getSoundType().getStepSound(),
-                    SoundSource.AMBIENT, 2.0F, 1.0F);
+            level.getBlockState(blockHitResult.getBlockPos()).getSounds(level, blockHitResult.getBlockPos(), null).stepSound().ifPresent(sound ->
+                    level.playSound(null, hitPos.x, hitPos.y, hitPos.z, sound, SoundSource.AMBIENT, 2.0F, 1.0F));
             level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
                     ModSounds.GRENADE_BOUNCE.get(), SoundSource.AMBIENT, 2.0F, 1.0F);
         }
