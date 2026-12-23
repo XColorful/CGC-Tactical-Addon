@@ -95,7 +95,7 @@ public class CustomExplosion extends ServerExplosion {
     }
 
     @Override
-    public void explode() {
+    public int explode() {
         if (!this.level.isClientSide()) {
             if (this.source != null) {
                 SendUtils.sendMessageToNearbyPlayers(this.source,
@@ -191,6 +191,8 @@ public class CustomExplosion extends ServerExplosion {
         if (this.getBlockInteraction() != Explosion.BlockInteraction.KEEP) {
             this.interactWithBlocks(blocks);
         }
+
+        return blocks.size();
     }
 
     private void interactWithBlocks(List<BlockPos> blocks) {
