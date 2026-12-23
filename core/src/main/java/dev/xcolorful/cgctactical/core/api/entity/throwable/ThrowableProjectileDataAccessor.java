@@ -4,7 +4,7 @@ import dev.xcolorful.cgctactical.core.api.entity.ThrowableProjectileProperty;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.util.NBTUtils;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,22 +23,22 @@ public interface ThrowableProjectileDataAccessor extends ThrowableProjectileNBTA
     }
 
     @Override
-    default @NotNull ResourceLocation getThrowableLocation(Entity throwableProjectile) {
+    default @NotNull Identifier getThrowableLocation(Entity throwableProjectile) {
         var throwableLocation = NBTUtils.getResourceLocation(throwableProjectile, ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName());
         return throwableLocation != null ? throwableLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableLocation(Entity throwableProjectile, ResourceLocation throwableLocation) {
+    default void setThrowableLocation(Entity throwableProjectile, Identifier throwableLocation) {
         NBTUtils.setResourceLocation(throwableProjectile, ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), throwableLocation);
     }
 
     @Override
-    default @NotNull ResourceLocation getThrowableDisplayLocation(Entity throwableProjectile) {
+    default @NotNull Identifier getThrowableDisplayLocation(Entity throwableProjectile) {
         var throwableDisplayLocation = NBTUtils.getResourceLocation(throwableProjectile, ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName());
         return throwableDisplayLocation != null ? throwableDisplayLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableDisplayLocation(Entity throwableProjectile, ResourceLocation throwableDisplayLocation) {
+    default void setThrowableDisplayLocation(Entity throwableProjectile, Identifier throwableDisplayLocation) {
         NBTUtils.setResourceLocation(throwableProjectile, ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), throwableDisplayLocation);
     }
 

@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -144,7 +144,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
     }
 
     @Nullable
-    protected static ParticleOptions toParticleOptions(@Nullable ResourceLocation location) {
+    protected static ParticleOptions toParticleOptions(@Nullable Identifier location) {
         if (location == null) return null;
         @Nullable ParticleType<?> type = CustomGun.getMcRegistry().getParticleType(location);
         if (type instanceof SimpleParticleType simpleParticleType) return simpleParticleType;
