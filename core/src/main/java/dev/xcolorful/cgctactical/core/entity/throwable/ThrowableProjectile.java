@@ -12,7 +12,7 @@ import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -48,7 +48,7 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     public ThrowableProjectile(EntityType<? extends Projectile> entityType, Level level,
                                @Nullable Vec3 spawnPos,
                                @Nullable LivingEntity livingThrower,
-                               ResourceLocation throwableLocation, ResourceLocation throwableDisplayLocation) {
+                               Identifier throwableLocation, Identifier throwableDisplayLocation) {
         super(entityType, level);
         if (spawnPos == null) spawnPos = this.getProjectileSpawnPos(livingThrower);
         this.setPos(spawnPos);
@@ -68,7 +68,7 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     public static ThrowableProjectile create(EntityType<? extends Projectile> entityType, Level level,
                                              @Nullable Vec3 spawnPos,
                                              @Nullable LivingEntity livingThrower,
-                                             ResourceLocation throwableLocation, ResourceLocation throwableDisplayLocation) {
+                                             Identifier throwableLocation, Identifier throwableDisplayLocation) {
         return new ThrowableProjectile(entityType, level,
                 spawnPos,
                 livingThrower,
@@ -176,18 +176,18 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     @Override public void setManagerGroupTag(Entity throwableProjectile, @Nullable String managerGroupTag) {
         this.dataCache.managerGroupTag = managerGroupTag;
     }
-    @Override public @NotNull ResourceLocation getThrowableLocation(Entity throwableProjectile) {
+    @Override public @NotNull Identifier getThrowableLocation(Entity throwableProjectile) {
         var throwableLocation = this.dataCache.throwableLocation;
         return throwableLocation != null ? throwableLocation : ResourceTag.NULL_LOCATION;
     }
-    @Override public void setThrowableLocation(Entity throwableProjectile, ResourceLocation throwableLocation) {
+    @Override public void setThrowableLocation(Entity throwableProjectile, Identifier throwableLocation) {
         this.dataCache.throwableLocation = throwableLocation;
     }
-    @Override public @NotNull ResourceLocation getThrowableDisplayLocation(Entity throwableProjectile) {
+    @Override public @NotNull Identifier getThrowableDisplayLocation(Entity throwableProjectile) {
         var throwableDisplayLocation = this.dataCache.throwableDisplayLocation;
         return throwableDisplayLocation != null ? throwableDisplayLocation : ResourceTag.NULL_LOCATION;
     }
-    @Override public void setThrowableDisplayLocation(Entity throwableProjectile, ResourceLocation throwableDisplayLocation) {
+    @Override public void setThrowableDisplayLocation(Entity throwableProjectile, Identifier throwableDisplayLocation) {
         this.dataCache.throwableDisplayLocation = throwableDisplayLocation;
     }
     @Override public boolean hasExtraDataTag(Entity throwableProjectile) {

@@ -4,7 +4,7 @@ import dev.xcolorful.cgctactical.core.api.entity.ThrowableProjectileProperty;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import dev.xcolorful.customgun.core.util.NBTUtils;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
@@ -26,22 +26,22 @@ public interface ThrowableProjectileNBTAccessor extends ThrowableProjectileValue
     }
 
     @Override
-    default @NotNull ResourceLocation getThrowableLocation(CompoundTag throwableProjectileCustomDataTag) {
+    default @NotNull Identifier getThrowableLocation(CompoundTag throwableProjectileCustomDataTag) {
         var throwableLocation = NBTUtils.getResourceLocation(throwableProjectileCustomDataTag, ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName());
         return throwableLocation != null ? throwableLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableLocation(CompoundTag throwableProjectileCustomDataTag, ResourceLocation throwableLocation) {
+    default void setThrowableLocation(CompoundTag throwableProjectileCustomDataTag, Identifier throwableLocation) {
         NBTUtils.setResourceLocation(throwableProjectileCustomDataTag, ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), throwableLocation);
     }
 
     @Override
-    default @NotNull ResourceLocation getThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag) {
+    default @NotNull Identifier getThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag) {
         var throwableDisplayLocation = NBTUtils.getResourceLocation(throwableProjectileCustomDataTag, ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName());
         return throwableDisplayLocation != null ? throwableDisplayLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag, ResourceLocation throwableDisplayLocation) {
+    default void setThrowableDisplayLocation(CompoundTag throwableProjectileCustomDataTag, Identifier throwableDisplayLocation) {
         NBTUtils.setResourceLocation(throwableProjectileCustomDataTag, ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), throwableDisplayLocation);
     }
 
@@ -152,23 +152,23 @@ public interface ThrowableProjectileNBTAccessor extends ThrowableProjectileValue
     }
 
     @Override
-    default @NotNull ResourceLocation getThrowableLocation(ValueInput throwableProjectileCustomDataTag) {
-        var throwableLocation = throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), ResourceLocation.CODEC).orElse(null);
+    default @NotNull Identifier getThrowableLocation(ValueInput throwableProjectileCustomDataTag) {
+        var throwableLocation = throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), Identifier.CODEC).orElse(null);
         return throwableLocation != null ? throwableLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableLocation(ValueOutput throwableProjectileCustomDataTag, ResourceLocation throwableLocation) {
-        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), ResourceLocation.CODEC, throwableLocation);
+    default void setThrowableLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableLocation) {
+        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), Identifier.CODEC, throwableLocation);
     }
 
     @Override
-    default @NotNull ResourceLocation getThrowableDisplayLocation(ValueInput throwableProjectileCustomDataTag) {
-        var throwableDisplayLocation = throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), ResourceLocation.CODEC).orElse(null);
+    default @NotNull Identifier getThrowableDisplayLocation(ValueInput throwableProjectileCustomDataTag) {
+        var throwableDisplayLocation = throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), Identifier.CODEC).orElse(null);
         return throwableDisplayLocation != null ? throwableDisplayLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableDisplayLocation(ValueOutput throwableProjectileCustomDataTag, ResourceLocation throwableDisplayLocation) {
-        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), ResourceLocation.CODEC, throwableDisplayLocation);
+    default void setThrowableDisplayLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableDisplayLocation) {
+        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), Identifier.CODEC, throwableDisplayLocation);
     }
 
     @Override
