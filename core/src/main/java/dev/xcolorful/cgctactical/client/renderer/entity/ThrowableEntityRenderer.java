@@ -9,9 +9,7 @@ import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.client.util.ClientEntityUtils;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
-import net.minecraft.client.Minecraft;
 import dev.xcolorful.customgun.core.util.Mth;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -67,7 +65,7 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile,
 
         ClientRenderHelper.FirstPersonArmHelper.setFirstPersonArmCollector(nodeCollector);
         try {
-            this.render(state, poseStack, Minecraft.getInstance().renderBuffers().bufferSource(), state.lightCoords);
+            this.render(state, poseStack, state.lightCoords);
         } finally {
             ClientRenderHelper.FirstPersonArmHelper.setFirstPersonArmCollector(null);
         }
@@ -75,7 +73,6 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile,
 
     public void render(@NotNull ThrowableEntityRenderState state,
                        @NotNull PoseStack poseStack,
-                       @NotNull MultiBufferSource buffer,
                        int packedLight) {
         float entityYaw = state.entityYaw;
         float entityPitch = state.entityPitch;
