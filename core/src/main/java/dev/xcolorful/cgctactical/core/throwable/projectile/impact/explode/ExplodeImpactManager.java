@@ -10,7 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
-import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 public class ExplodeImpactManager extends ThrowableProjectileImpactManager {
@@ -44,7 +44,7 @@ public class ExplodeImpactManager extends ThrowableProjectileImpactManager {
         explosion.setScreenShakeTime(explodeData.getScreenShakeTime());
         explosion.setDestroyMultiplier(explodeData.getDestroyMultiplier());
 
-        if (EventHooks.onExplosionStart(serverLevel, explosion)) {
+        if (onExplosionStart(serverLevel, explosion)) {
             return;
         }
         explosion.explode();
@@ -54,5 +54,11 @@ public class ExplodeImpactManager extends ThrowableProjectileImpactManager {
         double z = throwableProjectile.getZ();
         serverLevel.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF), x, y + 0.5, z, 50, 0.2, 0.2, 0.2, 20);
         serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y + 1, z, 5, 0.7, 0.7, 0.7, 1);
+    }
+
+    @ApiStatus.Internal
+    public static boolean onExplosionStart(ServerLevel serverLevel, CustomExplosion explosion) {
+        // mixin注入点
+        return false;
     }
 }
