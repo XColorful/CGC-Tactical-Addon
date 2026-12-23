@@ -49,7 +49,7 @@ public class EffectCloudEntity extends AreaEffectCloud {
 
             if (this.getIgnite() && !entity.fireImmune() && entity instanceof LivingEntity
                     && this.getBoundingBox().intersects(entity.getBoundingBox())) {
-                entity.setSecondsOnFire(this.getIgniteTime());
+                entity.igniteForSeconds(this.getIgniteTime());
             }
         }
     }
