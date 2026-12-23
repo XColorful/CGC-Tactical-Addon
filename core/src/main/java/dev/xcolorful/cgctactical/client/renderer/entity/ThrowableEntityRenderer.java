@@ -22,10 +22,25 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile> {
+public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile, ThrowableEntityRenderState> {
 
     public ThrowableEntityRenderer(EntityRendererProvider.Context providerContext) {
         super(providerContext);
+    }
+
+    @Override
+    public @NotNull ThrowableEntityRenderState createRenderState() {
+        return new ThrowableEntityRenderState();
+    }
+
+    @Override
+    public void extractRenderState(@NotNull ThrowableProjectile throwableProjectile,
+                                   @NotNull ThrowableEntityRenderState state,
+                                   float partialTick) {
+        super.extractRenderState(throwableProjectile, state, partialTick);
+        state.entityYaw = Mth.lerp(partialTick, throwableProjectile.yRotO, throwableProjectile.getYRot());
+        state.entityPitch = Mth.lerp(partialTick, throwableProjectile.xRotO, throwableProjectile.getXRot());
+        state.throwableDisplayLocation = throwableProjectile.getThrowableDisplayLocation(throwableProjectile);
     }
 
     @Override
@@ -41,14 +56,15 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
     }
 
     @Override
-    public void render(@NotNull ThrowableProjectile throwableProjectile,
-                       float entityYaw, float partialTicks,
+    public void render(@NotNull ThrowableEntityRenderState state,
                        @NotNull PoseStack poseStack,
                        @NotNull MultiBufferSource buffer,
                        int packedLight) {
-        float entityPitch = Mth.lerp(partialTicks, throwableProjectile.xRotO, throwableProjectile.getXRot());
+        float entityYaw = state.entityYaw;
+        float entityPitch = state.entityPitch;
 
-        @Nullable ThrowableDisplayInstance displayInstance = ClientResourceApi.getThrowableDisplayInstance(throwableProjectile.getThrowableDisplayLocation(throwableProjectile));
+        @Nullable ThrowableDisplayInstance displayInstance = state.throwableDisplayLocation == null ? null
+                : ClientResourceApi.getThrowableDisplayInstance(state.throwableDisplayLocation);
         if (displayInstance == null) return;
 
         @Nullable TacticalModelObject modelObject = displayInstance.getModelObject();
@@ -66,14 +82,5 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
             modelObject.render(poseStack, ItemDisplayContext.GROUND, renderType, packedLight, OverlayTexture.NO_OVERLAY);
         }
         poseStack.popPose();
-    }
-
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull ThrowableProjectile throwableProjectile) {
-        @Nullable ThrowableDisplayInstance displayInstance = ClientResourceApi.getThrowableDisplayInstance(throwableProjectile.getThrowableDisplayLocation(throwableProjectile));
-        if (displayInstance == null) return ClientRenderUtils.getMissingTextureLocation();
-
-        @Nullable var textureLocation = displayInstance.getTextureLocation();
-        return textureLocation != null ? textureLocation : ClientRenderUtils.getMissingTextureLocation();
     }
 }

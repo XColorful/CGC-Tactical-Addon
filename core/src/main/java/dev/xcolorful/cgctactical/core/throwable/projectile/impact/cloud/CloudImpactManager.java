@@ -14,6 +14,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -93,7 +94,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
             }
         }
 
-        int color = PotionContents.getColor(toMobEffectInstances(cloudData));
+        int color = PotionContents.getColorOptional(toMobEffectInstances(cloudData)).orElse(-13083194);
         SendUtils.sendMessageToNearbyPlayers(throwableProjectile,
                 new S2CMessageSplashParticle(throwableProjectile.blockPosition(), color));
     }
@@ -107,7 +108,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
                     false, effectData.isVisible(), effectData.isShowIcon());
 
             if (mobEffect.isInstantenous()) {
-                mobEffect.applyInstantenousEffect(throwableProjectile, _getOwner(throwableProjectile), entity, effect.getAmplifier(), d);
+                mobEffect.applyInstantenousEffect((ServerLevel) throwableProjectile.level(), throwableProjectile, _getOwner(throwableProjectile), entity, effect.getAmplifier(), d);
             } else {
                 int adjustedDuration = effect.mapDuration(duration -> (int) (d * duration + 0.5D));
                 MobEffectInstance adjustedEffect = new MobEffectInstance(mobEffectHolder, adjustedDuration,
