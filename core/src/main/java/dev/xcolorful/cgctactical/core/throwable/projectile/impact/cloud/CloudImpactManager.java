@@ -107,8 +107,8 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
             MobEffectInstance effect = new MobEffectInstance(mobEffectHolder, effectData.getDuration(), effectData.getAmplifier(),
                     false, effectData.isVisible(), effectData.isShowIcon());
 
-            if (mobEffect.isInstantenous()) {
-                mobEffect.applyInstantenousEffect((ServerLevel) throwableProjectile.level(), throwableProjectile, _getOwner(throwableProjectile), entity, effect.getAmplifier(), d);
+            if (mobEffect.isInstantaneous()) {
+                mobEffect.applyInstantaneousEffect((ServerLevel) throwableProjectile.level(), throwableProjectile, _getOwner(throwableProjectile), entity, effect.getAmplifier(), d);
             } else {
                 int adjustedDuration = effect.mapDuration(duration -> (int) (d * duration + 0.5D));
                 MobEffectInstance adjustedEffect = new MobEffectInstance(mobEffectHolder, adjustedDuration,
