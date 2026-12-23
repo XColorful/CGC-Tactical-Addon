@@ -2,14 +2,10 @@ package dev.xcolorful.cgctactical.forge.mixin.entity;
 
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-import net.minecraftforge.network.NetworkHooks;
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
@@ -30,11 +26,6 @@ public abstract class ThrowableProjectileMixin extends Projectile implements IEn
 
     public ThrowableProjectileMixin(EntityType<? extends Projectile> entityType, Level level) {
         super(entityType, level);
-    }
-
-    @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return NetworkHooks.getEntitySpawningPacket((ThrowableProjectile) (Object) this);
     }
 
     @Override
