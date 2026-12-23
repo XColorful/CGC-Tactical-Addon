@@ -1,7 +1,7 @@
 package dev.xcolorful.cgctactical.neoforge.mixin.entity;
 
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -29,13 +29,13 @@ public abstract class ThrowableProjectileMixin extends Projectile implements IEn
     }
 
     @Override
-    public void writeSpawnData(FriendlyByteBuf buffer) {
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
         ThrowableProjectile _this = (ThrowableProjectile) (Object) this;
         _this.encodeInitialSyncData(buffer);
     }
 
     @Override
-    public void readSpawnData(FriendlyByteBuf additionalData) {
+    public void readSpawnData(RegistryFriendlyByteBuf additionalData) {
         ThrowableProjectile _this = (ThrowableProjectile) (Object) this;
         _this.decodeInitialSyncData(additionalData);
     }
