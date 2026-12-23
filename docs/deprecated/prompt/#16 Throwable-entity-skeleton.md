@@ -636,3 +636,84 @@ addAdditionalSaveData里面写的有问题，缺了GunProjectileNBTAccessor的�
 - `docs/deprecated/prompt/#16 Throwable-entity-skeleton.md` 仍有外部自动化追加的改动，我没有触碰。
 
 当前环境没有 `claude` CLI，因此未执行插件加载验证；已检查 4 个新 skill 的目录名、frontmatter `name` 与 `## 项目版本` 一致。
+
+# 
+---
+
+```
+/cross-version-maintenance-convention 开始CGC Tactical Addon #16的跨版本同步流程，本次为长任务，直到全版本分支处理完之后再通知我
+```
+
+# 
+
+所有版本分支都已合并 `core1.20.1` 及其包含的 PR #16，且与 `origin` 同步；接下来按规范顺序逐版本编译测试，先从 `1.20.2` 开始。
+
+`1.20.2` 的 Forge 侧编译失败：`net.minecraftforge.network.NetworkHooks` 在 1.20.2 已不存在，原版 `Entity#getAddEntityPacket` 会自动处理 `IEntityAdditionalSpawnData`（`ForgeHooks.getEntitySpawnPacket`）。我会移除该 mixin 中多余的 `getAddEntityPacket` 覆写与导入。
+
+`1.20.2` 的 Forge 与 NeoForge 模块现已编译通过。但 NeoForge 侧还没有 #16 的对称适配（实体注册、生成数据同步、客户端渲染注册），我先对照 Forge 侧实现和现有 NeoForge 兼容层模式补齐。
+
+`1.20.2` 已通过编译（Forge 修复 + NeoForge 对称适配）。现在按规范在 `1.20.2` 分支分别提交 Forge 侧与 NeoForge 侧移植提交。
+
+`1.20.4` 的 `core` 编译报错集中在 `CustomExplosion`：1.20.3+ 的 `Explosion` 构造器新增粒子/音效参数、`getPosition()` 移除、`Entity#ignoreExplosion` 改为接受 `Explosion`。按 1.20.4 API 适配后重编。
+
+`1.20.4` 的 Forge 侧已通过；NeoForge 20.4 移除了 `IEntityAdditionalSpawnData`/`NetworkHooks`，改为实现 `IEntityWithComplexSpawn`（由 `AdvancedAddEntityPayload` 自动随生成包发送）。据此调整 1.20.4 的 NeoForge mixin。
+
+`1.21.1forge` 的 `core` 编译报错属于 1.21.1 API 变更：`defineSynchedData(Builder)`、`igniteForSeconds(float)`、`MobEffect` 改为 `Holder<MobEffect>`、`PotionUtils` → `PotionContents`。逐项适配后重编。
+
+`1.21.1neoforge` 的 `core` 直接引用了 Forge 的 `ForgeEventFactory`，在 NeoForge 侧改为 `EventHooks` 的同签名调用。
+
+`1.21.1neoforge` 已编译通过并提交。接下来处理 `[1.21.1, 26.1)` 区间，先尝试快速路径的 `1.21.11neoforge`。
+
+`1.21.11neoforge` 失败且包含大量 1.21.11 及区间累积变更；按规范回退到该区间逐版本排查，先处理 `1.21.4neoforge`。
+
+`1.21.4neoforge` 已编译通过并提交。继续 `1.21.6neoforge`。
+
+`1.21.6neoforge` 的差异集中在实体 NBT 改用 `ValueInput`/`ValueOutput`、以及 `AreaEffectCloud#setParticle` 改名。按 NBT 规范给 NBTAccess 补充 `ValueInput`/`ValueOutput` 重载，并更新实体签名与粒子设置调用。
+
+`1.21.10neoforge` 已编译通过并提交。现在将 `1.21.4/1.21.6/1.21.10` 的移植提交回填到 `1.21.11neoforge` 并处理 1.21.11 的 `Identifier` 等差异。
+
+# 
+
+```
+注意提交用Claude Code而不要用Claude 模型名，继续
+```
+
+```
+之前提交的都要改成Claude Code
+```
+
+# 
+
+#16 跨版本同步已完成，所有分支本地提交、未推送。
+
+## 各分支编译结果（全部 `BUILD SUCCESSFUL`）
+
+| 分支 | 本地新增提交 | 说明 |
+|---|---|---|
+| 1.20.2 | 2 (`856c40c` 起) | Forge 适配 + 对称补全 NeoForge 侧 |
+| 1.20.4 | 4 (`f111e56` 起) | `Explosion` 构造、NeoForge `IEntityWithComplexSpawn` |
+| 1.21.1forge | 3 (`0c8f331` 起) | `SynchedEntityData.Builder`、`igniteForSeconds`、`Holder<MobEffect>` |
+| 1.21.1neoforge | 6 (`0f3f1d2` 起) | NeoForge `EventHooks`、`RegistryFriendlyByteBuf` |
+| 1.21.4neoforge | 7 (`f7f893e` 起) | 渲染状态拆分、`ServerExplosion`、`PotionContents` |
+| 1.21.6neoforge | 8 (`0e310d6` 起) | `ValueInput/ValueOutput` NBT 重载、`setCustomParticle` |
+| 1.21.10neoforge | 9 (`55d9656` 起) | `submit` 渲染、`explode()` 返回 `int`、`ColorParticleOption` |
+| 1.21.11neoforge | 11 (`dda81b8` 起) | 单独提交 `Port ResourceLocation to 1.21.11 #16`，另适配 `RenderType`/`Util` |
+| 26.1.xneoforge | 12 (`2b54b89` 起) | `CameraRenderState` 包路径、`level.getRandom()` |
+| 26.1.2neoforge | 12 (`8247a52` 起) | 直接编译通过 |
+| 26.2neoforge | 13 (`89bdc99` 起) | 26.2 渲染 API、`MobEffect` 方法更名 |
+| 26.3neoforge | 14 (`a161308` 起) | `shouldRender` 增加 `partialTicks` |
+| 26.4neoforge | 15 (`50be1d4` 起) | 客户端注册表注册实体渲染器、`dontTrackDeltas`、`BlockSoundSet` |
+
+`core1.20.1` / `1.20.1` 原本已包含 PR #16，无需改动。
+
+## 提交署名修正
+已用 `filter-branch` 重写上述所有分支的本地提交，`Co-Authored-By` 全部由 `Claude Sonnet 5` 改为 `Claude Code <noreply@anthropic.com>`，无残留。
+
+## 需要你确认的新平台 API 使用
+- `1.21.1neoforge`/`1.21.4` core 使用了 NeoForge `EventHooks`（替代 ForgeEventFactory）。
+- `1.21.6` core 的 `ThrowableProjectileNBTAccessor` 直接使用了 `ValueInput/ValueOutput` API。
+- `1.21.10` core 渲染器使用 `ClientRenderHelper.FirstPersonArmHelper` 与 `ColorParticleOption`。
+- `26.4` core 的 `ThrowableProjectileImpactManager` 使用了 NeoForge 扩展 `BlockState.getSounds(LevelReader, BlockPos, Entity)`；兼容层改用 `RegisterEvent` + `ClientRegistries.ENTITY_RENDERER`。
+
+## 未验证项
+仅完成各分支编译验证，未进行游戏内运行测试；NeoForge 侧 spawn data、渲染显示和爆炸/药水效果的实际运行时行为仍需实机确认。
