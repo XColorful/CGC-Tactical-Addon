@@ -2,6 +2,7 @@ package dev.xcolorful.cgctactical.core.api.entity.throwable;
 
 import dev.xcolorful.cgctactical.core.api.entity.ThrowableProjectileProperty;
 import dev.xcolorful.customgun.core.api.resource.ResourceTag;
+import dev.xcolorful.customgun.core.util.NBTUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
@@ -13,126 +14,125 @@ import org.jetbrains.annotations.Nullable;
 @ApiStatus.AvailableSince("1.21.6")
 public interface ThrowableProjectileValueAccessor extends IThrowableProjectileValueAccess {
 
+    // --------IThrowableProjectileValueAccess--------
 
     @Override
-    default @Nullable String getManagerGroupTag(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getString(ThrowableProjectileProperty.MANAGER_GROUP.getTagName()).orElse(null);
+    default @Nullable String getManagerGroupTag(ValueInput input) {
+        return NBTUtils.Value.getString(input, ThrowableProjectileProperty.MANAGER_GROUP.getTagName());
     }
     @Override
-    default void setManagerGroupTag(ValueOutput throwableProjectileCustomDataTag, String managerGroupTag) {
-        if (managerGroupTag != null) {
-            throwableProjectileCustomDataTag.putString(ThrowableProjectileProperty.MANAGER_GROUP.getTagName(), managerGroupTag);
-        } else {
-            throwableProjectileCustomDataTag.discard(ThrowableProjectileProperty.MANAGER_GROUP.getTagName());
-        }
+    default void setManagerGroupTag(ValueOutput output, String managerGroupTag) {
+        NBTUtils.Value.setString(output, ThrowableProjectileProperty.MANAGER_GROUP.getTagName(), managerGroupTag);
     }
 
     @Override
-    default @NotNull Identifier getThrowableLocation(ValueInput throwableProjectileCustomDataTag) {
-        var throwableLocation = throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), Identifier.CODEC).orElse(null);
+    default @NotNull Identifier getThrowableLocation(ValueInput input) {
+        var throwableLocation = NBTUtils.Value.getResourceLocation(input, ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName());
         return throwableLocation != null ? throwableLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableLocation) {
-        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), Identifier.CODEC, throwableLocation);
+    default void setThrowableLocation(ValueOutput output, Identifier throwableLocation) {
+        NBTUtils.Value.setResourceLocation(output, ThrowableProjectileProperty.THROWABLE_LOCATION.getTagName(), throwableLocation);
     }
 
     @Override
-    default @NotNull Identifier getThrowableDisplayLocation(ValueInput throwableProjectileCustomDataTag) {
-        var throwableDisplayLocation = throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), Identifier.CODEC).orElse(null);
+    default @NotNull Identifier getThrowableDisplayLocation(ValueInput input) {
+        var throwableDisplayLocation = NBTUtils.Value.getResourceLocation(input, ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName());
         return throwableDisplayLocation != null ? throwableDisplayLocation : ResourceTag.NULL_LOCATION;
     }
     @Override
-    default void setThrowableDisplayLocation(ValueOutput throwableProjectileCustomDataTag, Identifier throwableDisplayLocation) {
-        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), Identifier.CODEC, throwableDisplayLocation);
+    default void setThrowableDisplayLocation(ValueOutput output, Identifier throwableDisplayLocation) {
+        NBTUtils.Value.setResourceLocation(output, ThrowableProjectileProperty.THROWABLE_DISPLAY_LOCATION.getTagName(), throwableDisplayLocation);
     }
 
     @Override
-    default boolean hasExtraDataTag(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.EXTRA_DATA.getTagName(), CompoundTag.CODEC).isPresent();
+    default boolean hasExtraDataTag(ValueInput input) {
+        return NBTUtils.Value.hasKey(input, ThrowableProjectileProperty.EXTRA_DATA.getTagName());
     }
     @Override
-    default @Nullable CompoundTag getExtraDataTag(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.EXTRA_DATA.getTagName(), CompoundTag.CODEC).orElse(null);
+    default @Nullable CompoundTag getExtraDataTag(ValueInput input) {
+        return NBTUtils.Value.getCompoundTag(input, ThrowableProjectileProperty.EXTRA_DATA.getTagName());
     }
     @Override
-    default void setExtraDataTag(ValueOutput throwableProjectileCustomDataTag, CompoundTag extraDataTag) {
-        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.EXTRA_DATA.getTagName(), CompoundTag.CODEC, extraDataTag);
+    default void setExtraDataTag(ValueOutput output, CompoundTag extraDataTag) {
+        NBTUtils.Value.setCompoundTag(output, ThrowableProjectileProperty.EXTRA_DATA.getTagName(), extraDataTag);
+    }
+
+    // --------IThrowableProjectileStateAccess--------
+
+    @Override
+    default int getLifetimeTicks(ValueInput input) {
+        return NBTUtils.Value.getInt(input, ThrowableProjectileProperty.LIFETIME_TICKS.getTagName());
+    }
+    @Override
+    default void setLifetimeTicks(ValueOutput output, int lifetimeTicks) {
+        NBTUtils.Value.setInt(output, ThrowableProjectileProperty.LIFETIME_TICKS.getTagName(), lifetimeTicks);
     }
 
     @Override
-    default int getLifetimeTicks(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getInt(ThrowableProjectileProperty.LIFETIME_TICKS.getTagName()).orElse(0);
+    default float getGravity(ValueInput input) {
+        return NBTUtils.Value.getFloat(input, ThrowableProjectileProperty.GRAVITY.getTagName());
     }
     @Override
-    default void setLifetimeTicks(ValueOutput throwableProjectileCustomDataTag, int lifetimeTicks) {
-        throwableProjectileCustomDataTag.putInt(ThrowableProjectileProperty.LIFETIME_TICKS.getTagName(), lifetimeTicks);
-    }
-
-    @Override
-    default float getGravity(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getFloatOr(ThrowableProjectileProperty.GRAVITY.getTagName(), 0.0F);
-    }
-    @Override
-    default void setGravity(ValueOutput throwableProjectileCustomDataTag, float gravity) {
-        throwableProjectileCustomDataTag.putFloat(ThrowableProjectileProperty.GRAVITY.getTagName(), gravity);
+    default void setGravity(ValueOutput output, float gravity) {
+        NBTUtils.Value.setFloat(output, ThrowableProjectileProperty.GRAVITY.getTagName(), gravity);
     }
 
     @Override
-    default boolean getShouldBounce(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getBooleanOr(ThrowableProjectileProperty.SHOULD_BOUNCE.getTagName(), false);
+    default boolean getShouldBounce(ValueInput input) {
+        return NBTUtils.Value.getBoolean(input, ThrowableProjectileProperty.SHOULD_BOUNCE.getTagName());
     }
     @Override
-    default void setShouldBounce(ValueOutput throwableProjectileCustomDataTag, boolean shouldBounce) {
-        throwableProjectileCustomDataTag.putBoolean(ThrowableProjectileProperty.SHOULD_BOUNCE.getTagName(), shouldBounce);
-    }
-
-    @Override
-    default boolean getBrokeOnGround(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getBooleanOr(ThrowableProjectileProperty.BROKE_ON_GROUND.getTagName(), false);
-    }
-    @Override
-    default void setBrokeOnGround(ValueOutput throwableProjectileCustomDataTag, boolean brokeOnGround) {
-        throwableProjectileCustomDataTag.putBoolean(ThrowableProjectileProperty.BROKE_ON_GROUND.getTagName(), brokeOnGround);
+    default void setShouldBounce(ValueOutput output, boolean shouldBounce) {
+        NBTUtils.Value.setBoolean(output, ThrowableProjectileProperty.SHOULD_BOUNCE.getTagName(), shouldBounce);
     }
 
     @Override
-    default float getBounceFactor(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getFloatOr(ThrowableProjectileProperty.BOUNCE_FACTOR.getTagName(), 0.0F);
+    default boolean getBrokeOnGround(ValueInput input) {
+        return NBTUtils.Value.getBoolean(input, ThrowableProjectileProperty.BROKE_ON_GROUND.getTagName());
     }
     @Override
-    default void setBounceFactor(ValueOutput throwableProjectileCustomDataTag, float bounceFactor) {
-        throwableProjectileCustomDataTag.putFloat(ThrowableProjectileProperty.BOUNCE_FACTOR.getTagName(), bounceFactor);
-    }
-
-    @Override
-    default float getHitDamage(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getFloatOr(ThrowableProjectileProperty.HIT_DAMAGE.getTagName(), 0.0F);
-    }
-    @Override
-    default void setHitDamage(ValueOutput throwableProjectileCustomDataTag, float hitDamage) {
-        throwableProjectileCustomDataTag.putFloat(ThrowableProjectileProperty.HIT_DAMAGE.getTagName(), hitDamage);
+    default void setBrokeOnGround(ValueOutput output, boolean brokeOnGround) {
+        NBTUtils.Value.setBoolean(output, ThrowableProjectileProperty.BROKE_ON_GROUND.getTagName(), brokeOnGround);
     }
 
     @Override
-    default float getInitialSpeed(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.getFloatOr(ThrowableProjectileProperty.INITIAL_SPEED.getTagName(), 0.0F);
+    default float getBounceFactor(ValueInput input) {
+        return NBTUtils.Value.getFloat(input, ThrowableProjectileProperty.BOUNCE_FACTOR.getTagName());
     }
     @Override
-    default void setInitialSpeed(ValueOutput throwableProjectileCustomDataTag, float initialSpeed) {
-        throwableProjectileCustomDataTag.putFloat(ThrowableProjectileProperty.INITIAL_SPEED.getTagName(), initialSpeed);
+    default void setBounceFactor(ValueOutput output, float bounceFactor) {
+        NBTUtils.Value.setFloat(output, ThrowableProjectileProperty.BOUNCE_FACTOR.getTagName(), bounceFactor);
     }
 
     @Override
-    default boolean hasExtraStateTag(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.EXTRA_STATE.getTagName(), CompoundTag.CODEC).isPresent();
+    default float getHitDamage(ValueInput input) {
+        return NBTUtils.Value.getFloat(input, ThrowableProjectileProperty.HIT_DAMAGE.getTagName());
     }
     @Override
-    default @Nullable CompoundTag getExtraStateTag(ValueInput throwableProjectileCustomDataTag) {
-        return throwableProjectileCustomDataTag.read(ThrowableProjectileProperty.EXTRA_STATE.getTagName(), CompoundTag.CODEC).orElse(null);
+    default void setHitDamage(ValueOutput output, float hitDamage) {
+        NBTUtils.Value.setFloat(output, ThrowableProjectileProperty.HIT_DAMAGE.getTagName(), hitDamage);
+    }
+
+    @Override
+    default float getInitialSpeed(ValueInput input) {
+        return NBTUtils.Value.getFloat(input, ThrowableProjectileProperty.INITIAL_SPEED.getTagName());
     }
     @Override
-    default void setExtraStateTag(ValueOutput throwableProjectileCustomDataTag, CompoundTag extraStateTag) {
-        throwableProjectileCustomDataTag.store(ThrowableProjectileProperty.EXTRA_STATE.getTagName(), CompoundTag.CODEC, extraStateTag);
+    default void setInitialSpeed(ValueOutput output, float initialSpeed) {
+        NBTUtils.Value.setFloat(output, ThrowableProjectileProperty.INITIAL_SPEED.getTagName(), initialSpeed);
+    }
+
+    @Override
+    default boolean hasExtraStateTag(ValueInput input) {
+        return NBTUtils.Value.hasKey(input, ThrowableProjectileProperty.EXTRA_STATE.getTagName());
+    }
+    @Override
+    default @Nullable CompoundTag getExtraStateTag(ValueInput input) {
+        return NBTUtils.Value.getCompoundTag(input, ThrowableProjectileProperty.EXTRA_STATE.getTagName());
+    }
+    @Override
+    default void setExtraStateTag(ValueOutput output, CompoundTag extraStateTag) {
+        NBTUtils.Value.setCompoundTag(output, ThrowableProjectileProperty.EXTRA_STATE.getTagName(), extraStateTag);
     }
 }
