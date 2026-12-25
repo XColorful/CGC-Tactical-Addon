@@ -39,6 +39,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
 
     // --------IThrowableProjectileImpactRuntime--------
 
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     @Override
     public void preImpactTick(IThrowableProjectileProcessRuntime.TickContext tickContext,
                               IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
@@ -48,10 +49,12 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         // 引信耗尽 -> 触发具体效果
         if (iThrowableProjectile.getLifetimeTicks(throwableProjectile) <= 1) {
             this.releaseImpact(iThrowableProjectile, throwableProjectile);
+            iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
             throwableProjectile.discard();
         }
     }
 
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     @Override
     public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
@@ -82,6 +85,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
                 // 落地 -> 触发具体效果
                 throwableProjectile.setDeltaMovement(Vec3.ZERO);
                 this.releaseImpact(iThrowableProjectile, throwableProjectile);
+                iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
                 throwableProjectile.discard();
                 return;
             }
