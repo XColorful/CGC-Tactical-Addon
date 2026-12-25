@@ -3,7 +3,6 @@ package dev.xcolorful.cgctactical.core.throwable.projectile.effect;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.item.tactical.TacticalCategory;
@@ -24,7 +23,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview
+/**
+ * TODO 把这傻b的硬编码给移到 {@link dev.xcolorful.cgctactical.core.resource.data.data.throwable}
+ */
 @PureAiGenerated
 public class ThrowableProjectileEffectManager implements IThrowableProjectileEffectManager {
     public static final ThrowableProjectileEffectManager INSTANCE = new ThrowableProjectileEffectManager();
@@ -94,7 +95,8 @@ public class ThrowableProjectileEffectManager implements IThrowableProjectileEff
         @Nullable ParticleOptions tailParticle = toParticleOptions(tailParticlesLocation);
         if (tailParticle == null) tailParticle = ParticleTypes.SMOKE;
 
-        throwableProjectile.level().addParticle(tailParticle, true,
+        throwableProjectile.level().addAlwaysVisibleParticle(tailParticle,
+                true,
                 throwableProjectile.getX(), throwableProjectile.getY() + 0.35D, throwableProjectile.getZ(),
                 0.0D, 0.01D, 0.0D);
     }
@@ -108,12 +110,8 @@ public class ThrowableProjectileEffectManager implements IThrowableProjectileEff
             double offsetX = random.triangle(0, 5.5);
             double offsetY = random.triangle(0, 4.5);
             double offsetZ = random.triangle(0, 5.5);
-            throwableProjectile.level().addParticle(ModParticles.SMOKE_CLOUD.get(),
-                    /*
-                    已经 overrideLimiter
-                    不带这个参数就不用移植 addAlwaysVisibleParticle
-                     */
-//                    true,
+            throwableProjectile.level().addAlwaysVisibleParticle(ModParticles.SMOKE_CLOUD.get(),
+                    true,
                     x + offsetX, y + offsetY, z + offsetZ,
                     0.0D, 0.0D, 0.0D);
         }
