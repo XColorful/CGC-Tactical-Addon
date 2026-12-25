@@ -87,7 +87,7 @@ public class ThrowableProjectileEffectManager implements IThrowableProjectileEff
     // --------粒子--------
 
     private void spawnTailParticle(Entity throwableProjectile, _EntityData entityData) {
-        @Nullable ResourceLocation tailParticlesLocation = entityData.getTailParticlesLocation();
+        @Nullable var tailParticlesLocation = entityData.getTailParticlesLocation();
         if (tailParticlesLocation == null) return;
         // null 表示不生成尾迹粒子
 
@@ -108,7 +108,12 @@ public class ThrowableProjectileEffectManager implements IThrowableProjectileEff
             double offsetX = random.triangle(0, 5.5);
             double offsetY = random.triangle(0, 4.5);
             double offsetZ = random.triangle(0, 5.5);
-            throwableProjectile.level().addParticle(ModParticles.SMOKE_CLOUD.get(), true,
+            throwableProjectile.level().addParticle(ModParticles.SMOKE_CLOUD.get(),
+                    /*
+                    已经 overrideLimiter
+                    不带这个参数就不用移植 addAlwaysVisibleParticle
+                     */
+//                    true,
                     x + offsetX, y + offsetY, z + offsetZ,
                     0.0D, 0.0D, 0.0D);
         }
