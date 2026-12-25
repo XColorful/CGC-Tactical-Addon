@@ -1,7 +1,5 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.effect;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.cgctactical.CgcTactical;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
@@ -14,11 +12,9 @@ import dev.xcolorful.cgctactical.core.resource.data.data.ThrowableData;
 import dev.xcolorful.cgctactical.core.resource.data.data.throwable._EntityData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
-import net.minecraft.commands.arguments.ParticleArgument;
+import dev.xcolorful.customgun.core.util.ParticleUtils;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -92,7 +88,7 @@ public class ThrowableProjectileEffectManager implements IThrowableProjectileEff
         if (tailParticlesLocation == null) return;
         // null 表示不生成尾迹粒子
 
-        @Nullable ParticleOptions tailParticle = toParticleOptions(tailParticlesLocation);
+        @Nullable ParticleOptions tailParticle = ParticleUtils.parseParticle(tailParticlesLocation.toString());
         if (tailParticle == null) tailParticle = ParticleTypes.SMOKE;
 
         throwableProjectile.level().addAlwaysVisibleParticle(tailParticle,
@@ -114,16 +110,6 @@ public class ThrowableProjectileEffectManager implements IThrowableProjectileEff
                     true,
                     x + offsetX, y + offsetY, z + offsetZ,
                     0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    protected static @Nullable ParticleOptions toParticleOptions(@Nullable ResourceLocation location) {
-        if (location == null) return null;
-        try {
-            return ParticleArgument.readParticle(new StringReader(location.toString()), BuiltInRegistries.PARTICLE_TYPE.asLookup());
-        } catch (CommandSyntaxException e) {
-            CgcTactical.LOGGER.debug("ThrowableProjectileEffectManager: ParticleArgument.readParticle({}) failed", location, e);
-            return null;
         }
     }
 
