@@ -1,10 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact.cloud;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.entity.throwable.EffectCloudEntity;
 import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageSplashParticle;
@@ -14,11 +10,8 @@ import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInsta
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.ThrowableProjectileImpactManager;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
 import dev.xcolorful.customgun.CustomGun;
-import net.minecraft.commands.arguments.ParticleArgument;
+import dev.xcolorful.customgun.core.util.ParticleUtils;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -65,7 +58,14 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
         cloud.setRadiusPerTick(cloudData.getRadiusPerTick());
         cloud.setDuration(cloudData.getDuration());
         cloud.setWaitTime(cloudData.getWaitTime());
-        cloud.setParticle(toParticleOptions(cloudData.getParticlesLocation()));
+        String particleOption = cloudData.getParticlesLocation().toString(); {
+            @Nullable ParticleOptions particleOptions = ParticleUtils.parseParticle(particleOption);
+            if (particleOptions != null) {
+                cloud.setParticle(particleOptions);
+            } else {
+                CgcTactical.LOGGER.debug("CloudImpactManager: Failed to parse particle {}", particleOption);
+            }
+        }
         cloud.setIgnite(cloudData.isIgnite());
         cloud.setIgniteTime(cloudData.getIgniteTime());
         cloud.setExtinguishBySmoke(cloudData.isExtinguishBySmoke());
@@ -142,19 +142,6 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
             if (instance != null) instances.add(instance);
         }
         return instances;
-    }
-
-    @NeedHumanReview
-    @PureAiGenerated
-    protected static ParticleOptions toParticleOptions(@Nullable ResourceLocation location) {
-        if (location != null) {
-            try {
-                return ParticleArgument.readParticle(new StringReader(location.toString()), BuiltInRegistries.PARTICLE_TYPE.asLookup());
-            } catch (CommandSyntaxException e) {
-                CgcTactical.LOGGER.debug("CloudImpactManager: ParticleArgument.readParticle({}) failed", location, e);
-            }
-        }
-        return ParticleTypes.EFFECT;
     }
 
     private static @Nullable Entity _getOwner(Entity throwableProjectile) {

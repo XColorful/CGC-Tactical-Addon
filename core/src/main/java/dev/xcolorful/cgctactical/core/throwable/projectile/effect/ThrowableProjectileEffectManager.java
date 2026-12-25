@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * TODO 把这傻b的硬编码给移到 {@link dev.xcolorful.cgctactical.core.resource.data.data.throwable}
  */
-@PureAiGenerated
+@PureAiGenerated(comments = "待把硬编码字段移到pojo")
 public class ThrowableProjectileEffectManager implements IThrowableProjectileEffectManager {
     public static final ThrowableProjectileEffectManager INSTANCE = new ThrowableProjectileEffectManager();
 
