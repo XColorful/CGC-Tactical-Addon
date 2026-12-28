@@ -11,9 +11,9 @@ public class _ParticleUtils {
 
     public static void setCustomParticle(AreaEffectCloud cloud, @NotNull ParticleOptions particle) {
         // [1.20.1, 1.21.6)
-        cloud.setParticle(particle);
+//        cloud.setParticle(particle);
 
         // [1.21.6, )
-//        cloud.setCustomParticle(particle);
+        cloud.setCustomParticle(particle);
     }
 }
