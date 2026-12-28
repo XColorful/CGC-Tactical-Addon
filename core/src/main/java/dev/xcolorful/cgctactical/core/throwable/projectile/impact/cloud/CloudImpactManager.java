@@ -131,15 +131,14 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
 
     // --------数据解析--------
 
-    @Nullable
-    protected static MobEffectInstance toMobEffectInstance(_EffectData effectData) {
-        @Nullable Holder<MobEffect> mobEffect = CustomGun.getMcRegistry().getMobEffect_orHolder(effectData.getEffectLocation());
+    protected static @Nullable MobEffectInstance toMobEffectInstance(_EffectData effectData) {
+        @Nullable var mobEffect = CustomGun.getMcRegistry().getMobEffect_orHolder(effectData.getEffectLocation());
         if (mobEffect == null) return null;
+
         return new MobEffectInstance(mobEffect, effectData.getDuration(), effectData.getAmplifier(),
                 false, effectData.isVisible(), effectData.isShowIcon());
     }
 
-    @Nullable
     protected static List<MobEffectInstance> toMobEffectInstances(_CloudData cloudData) {
         List<MobEffectInstance> instances = new ArrayList<>();
         for (_EffectData effect : cloudData.getEffects()) {
