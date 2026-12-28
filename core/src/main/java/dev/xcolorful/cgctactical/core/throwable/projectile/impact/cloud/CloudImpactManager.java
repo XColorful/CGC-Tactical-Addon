@@ -1,5 +1,6 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact.cloud;
 
+import dev.xcolorful.cgctactical.CgcTactical;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.entity.throwable.EffectCloudEntity;
 import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageSplashParticle;
@@ -9,10 +10,8 @@ import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInsta
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.ThrowableProjectileImpactManager;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
 import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.core.util.ParticleUtils;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -59,8 +58,14 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
         cloud.setRadiusPerTick(cloudData.getRadiusPerTick());
         cloud.setDuration(cloudData.getDuration());
         cloud.setWaitTime(cloudData.getWaitTime());
-        @Nullable ParticleOptions particle = toParticleOptions(cloudData.getParticlesLocation());
-        if (particle != null) cloud.setParticle(particle);
+        String particleOption = cloudData.getParticlesLocation().toString(); {
+            @Nullable ParticleOptions particleOptions = ParticleUtils.parseParticle(particleOption);
+            if (particleOptions != null) {
+                cloud.setParticle(particleOptions);
+            } else {
+                CgcTactical.LOGGER.debug("CloudImpactManager: Failed to parse particle {}", particleOption);
+            }
+        }
         cloud.setIgnite(cloudData.isIgnite());
         cloud.setIgniteTime(cloudData.getIgniteTime());
         cloud.setExtinguishBySmoke(cloudData.isExtinguishBySmoke());
@@ -137,14 +142,6 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
             if (instance != null) instances.add(instance);
         }
         return instances;
-    }
-
-    @Nullable
-    protected static ParticleOptions toParticleOptions(@Nullable ResourceLocation location) {
-        if (location == null) return null;
-        @Nullable ParticleType<?> type = CustomGun.getMcRegistry().getParticleType(location);
-        if (type instanceof SimpleParticleType simpleParticleType) return simpleParticleType;
-        return null;
     }
 
     private static @Nullable Entity _getOwner(Entity throwableProjectile) {
