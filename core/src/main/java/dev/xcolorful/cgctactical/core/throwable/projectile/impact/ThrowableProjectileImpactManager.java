@@ -6,6 +6,7 @@ import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.impact.IThrowableProjectileImpactManager;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.physics.IThrowableProjectilePhysicsRuntime;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
+import dev.xcolorful.cgctactical.core.developer.PlannedRefactor;
 import dev.xcolorful.cgctactical.core.init.registry.ModSounds;
 import dev.xcolorful.cgctactical.core.resource.data.data.ThrowableData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
@@ -54,7 +55,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         }
     }
 
-    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview(comments = "有个意义不明的lerp待处理")
     @Override
     public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
@@ -80,11 +81,19 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         BlockHitResult blockHitResult = tickContext.blockHitResult;
         if (blockHitResult != null && blockHitResult.getType() != HitResult.Type.MISS) {
             boolean brokeOnGround = iThrowableProjectile.getBrokeOnGround(throwableProjectile)
+                    /*
+                    只砸方块上表面
+                    目前燃烧瓶没有砸到侧面就立即往下判定火的地面点，让自由落体砸地
+                     */
                     && blockHitResult.getDirection() == Direction.UP;
             if (!iThrowableProjectile.getShouldBounce(throwableProjectile) || brokeOnGround) {
                 // 落地 -> 触发具体效果
                 throwableProjectile.setDeltaMovement(Vec3.ZERO);
-                throwableProjectile.setPos(throwableProjectile.position().lerp(blockHitResult.getLocation(), 0.8D));
+                Vec3 brokePosition; {
+                    brokePosition = throwableProjectile.position()
+                            .lerp(blockHitResult.getLocation(), 0.8D); // TODO 这lerp是何意味？z-fighting？
+                }
+                throwableProjectile.setPos(brokePosition);
                 this.releaseImpact(iThrowableProjectile, throwableProjectile);
                 iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
                 throwableProjectile.discard();
@@ -96,16 +105,15 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         }
     }
 
-    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     @Override
-    public boolean onHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
-                          DamageSource damageSource, float amount) {
+    public boolean onVanillaHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
+                                 DamageSource damageSource, float amount) {
         @Nullable ThrowableIndexInstance indexInstance = iThrowableProjectile.getThrowableIndexInstanceCache();
         if (indexInstance == null) return false;
 
         ThrowableData throwableData = indexInstance.getThrowableData();
         if (throwableData.getExplodeData() != null) {
-            return ExplodeImpactManager.INSTANCE.onHurt(iThrowableProjectile, throwableProjectile, damageSource, amount);
+            return ExplodeImpactManager.INSTANCE.onVanillaHurt(iThrowableProjectile, throwableProjectile, damageSource, amount);
         }
         return false;
     }
@@ -115,6 +123,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         @Nullable ThrowableIndexInstance indexInstance = iThrowableProjectile.getThrowableIndexInstanceCache();
         if (indexInstance == null) return;
 
+        // TODO 等 CGC manager_group 确定了个统一的方式再考虑下面这个写法要不要去掉
         // 默认组由基类按投掷物数据类型手动分派到各效果子管理器
         ThrowableData throwableData = indexInstance.getThrowableData();
         if (throwableData.getExplodeData() != null) {
@@ -127,7 +136,6 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         // 无上述数据 -> 烟雾行为（tick 40 释放粒子与音效），无需在此触发
     }
 
-    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     protected void bounce(IThrowableProjectileProcessRuntime.TickContext tickContext,
                           Entity throwableProjectile, BlockHitResult blockHitResult,
                           IThrowableProjectile iThrowableProjectile) {
@@ -137,7 +145,9 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         tickContext.deltaMovement = reflected;
         throwableProjectile.setDeltaMovement(reflected);
 
+        if (PlannedRefactor.TRUE_THROWABLE_BOUNCE) {}
         // 先向碰撞点推进 80%，剩余位移按反弹方向结算
+        // TODO ↑那这不是不准吗？
         Vec3 start = tickContext.startPos;
         Vec3 hit = blockHitResult.getLocation();
         if (direction == Direction.UP && start.y() - hit.y() < 0.01D) {

@@ -101,13 +101,15 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
         this.processTick(tickContext, this, this);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Override
-    public boolean hurt(@NotNull DamageSource damageSource, float amount) {
-        if (!this.level().isClientSide() && this.onHurt(this, this, damageSource, amount)) {
+    public boolean hurt(
+//            ServerLevel serverLevel, // [1.21.4, )
+            @NotNull DamageSource damageSource,
+            float amount) {
+        if (this.onVanillaHurt(this, this, damageSource, amount)) {
             return true;
         }
+
         return super.hurt(damageSource, amount);
     }
 
@@ -281,13 +283,11 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     @Override public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext, IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
         tickContext.group.projectileImpactManager().impactTick(tickContext, iThrowableProjectile, throwableProjectile);
     }
-    @NeedHumanReview
-    @PureAiGenerated
-    @Override public boolean onHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
+    @Override public boolean onVanillaHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
                                     DamageSource damageSource, float amount) {
         return CgcTactical.getThrowableProjectileManager().getProjectileManagerGroup(this.getManagerGroupTag(this))
                 .projectileImpactManager()
-                .onHurt(iThrowableProjectile, throwableProjectile, damageSource, amount);
+                .onVanillaHurt(iThrowableProjectile, throwableProjectile, damageSource, amount);
     }
     @Override public void releaseImpact(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
         CgcTactical.getThrowableProjectileManager().getProjectileManagerGroup(this.getManagerGroupTag(this))

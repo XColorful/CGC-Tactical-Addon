@@ -1,7 +1,5 @@
 package dev.xcolorful.cgctactical.core.api.throwable.projectile.impact;
 
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
 import net.minecraft.world.damagesource.DamageSource;
@@ -16,14 +14,14 @@ public interface IThrowableProjectileImpactRuntime {
                     IThrowableProjectile iThrowableProjectile, Entity throwableProjectile);
 
     /**
-     * 投掷物受击时调用
-     *
-     * @return true 表示拦截本次伤害并交由投掷物自身处理；false 则继续默认受击流程
+     * 投掷物原版受击流程
+     * <ul>
+     *     <li>同 {@link dev.xcolorful.customgun.core.util.EntityUtils#hurt} 封装</li>
+     * </ul>
+     * @return 是否接管原版受击流程
      */
-    @NeedHumanReview
-    @PureAiGenerated
-    boolean onHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
-                   DamageSource damageSource, float amount);
+    boolean onVanillaHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
+                          DamageSource damageSource, float amount);
 
     /**
      * 释放投掷物效果

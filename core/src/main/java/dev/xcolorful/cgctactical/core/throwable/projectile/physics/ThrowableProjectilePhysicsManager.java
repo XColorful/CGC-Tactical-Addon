@@ -83,7 +83,6 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         );
     }
 
-    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     @Override
     public void physicMove(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
