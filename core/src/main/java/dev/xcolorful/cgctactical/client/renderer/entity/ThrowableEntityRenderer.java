@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.xcolorful.cgctactical.client.api.resource.ClientResourceApi;
 import dev.xcolorful.cgctactical.client.model.TacticalModelObject;
+import dev.xcolorful.cgctactical.client.resource.assets.display.ThrowableDisplay;
 import dev.xcolorful.cgctactical.client.resource.instance.assets.ThrowableDisplayInstance;
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransform;
@@ -62,7 +63,10 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
             ClientRenderHelper.rotate(poseStack, Axis.YP.rotationDegrees(entityYaw - 180.0F));
             ClientRenderHelper.rotate(poseStack, Axis.XP.rotationDegrees(entityPitch));
 
-            @Nullable _ItemTransform entityTransform = displayInstance.getEntityTransform();
+            @Nullable _ItemTransform entityTransform; {
+                ThrowableDisplay throwableDisplay = displayInstance.getPojo();
+                entityTransform = throwableDisplay.getEntityTransform();
+            }
             if (entityTransform != null) {
                 ClientRenderUtils.applyItemTransform(entityTransform.getTransformation(), false, poseStack);
             } else {

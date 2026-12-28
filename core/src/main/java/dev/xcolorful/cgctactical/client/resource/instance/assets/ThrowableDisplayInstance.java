@@ -58,13 +58,13 @@ public final class ThrowableDisplayInstance extends _AssetsDisplayInstance<Throw
     public @Nullable LuaAnimStateMachine<ThrowableAnimStateContext> getAnimStateMachine() {
         return this.animStateMachine;
     }
-    public @Nullable _ItemTransform getEntityTransform() {
-        return this.getPojo().getEntityTransform();
-    }
 
     // --------Deprecated--------
 
-    public @Nullable LuaAnimStateMachine<ThrowableAnimStateContext> getStateMachine() {
+    @Deprecated public @Nullable LuaAnimStateMachine<ThrowableAnimStateContext> getStateMachine() {
         return this.getAnimStateMachine();
+    }
+    @Deprecated public @Nullable _ItemTransform getEntityTransform() {
+        return this.getPojo().getEntityTransform();
     }
 }
