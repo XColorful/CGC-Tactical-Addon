@@ -18,9 +18,13 @@ public class ModEntities {
                     .sized(0.25f, 0.25f)
                     .noSummon()
                     .noSave()
-                    .clientTrackingRange(10)
-                    .updateInterval(4)
-                    .setShouldReceiveVelocityUpdates(false)
+                    /*
+                    64 * 16 = 1024
+                    对烟雾弹的话确实需要，但仅限于个别有超大地图的玩法
+                     */
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+                    .setShouldReceiveVelocityUpdates(true)
             .build(CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation().getPath())
     );
 
