@@ -6,6 +6,7 @@ import dev.xcolorful.cgctactical.client.api.resource.ClientResourceApi;
 import dev.xcolorful.cgctactical.client.model.TacticalModelObject;
 import dev.xcolorful.cgctactical.client.resource.instance.assets.ThrowableDisplayInstance;
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransform;
 import dev.xcolorful.customgun.client.util.ClientEntityUtils;
 import dev.xcolorful.customgun.client.util.ClientRenderHelper;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
@@ -60,6 +61,16 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
         poseStack.pushPose(); {
             ClientRenderHelper.rotate(poseStack, Axis.YP.rotationDegrees(entityYaw - 180.0F));
             ClientRenderHelper.rotate(poseStack, Axis.XP.rotationDegrees(entityPitch));
+
+            @Nullable _ItemTransform entityTransform = displayInstance.getEntityTransform();
+            if (entityTransform != null) {
+                ClientRenderUtils.applyItemTransform(entityTransform.getTransformation(), false, poseStack);
+            } else {
+                // 默认实体变换：绕 Z 轴旋转 90°，平移 (-0.3, 0.15, 0)
+                poseStack.translate(-0.3f, 0.15f, 0.0f);
+                ClientRenderHelper.rotate(poseStack, Axis.ZP.rotationDegrees(90.0f));
+            }
+
             poseStack.translate(0, 1.5, 0);
             poseStack.scale(-1, -1, 1);
             RenderType renderType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);

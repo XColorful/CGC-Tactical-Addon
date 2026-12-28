@@ -6,6 +6,7 @@ import dev.xcolorful.cgctactical.client.resource.assets.display.ThrowableDisplay
 import dev.xcolorful.customgun.client.animation.AnimationHelper;
 import dev.xcolorful.customgun.client.animation.controller.AnimController;
 import dev.xcolorful.customgun.client.animation.statemachine.LuaAnimStateMachine;
+import dev.xcolorful.customgun.client.api.minecraft.model._ItemTransform;
 import dev.xcolorful.customgun.client.resource.assets.animation.BedrockAnimation;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
 import dev.xcolorful.customgun.client.resource.assets.script.AssetsScript;
@@ -56,6 +57,9 @@ public final class ThrowableDisplayInstance extends _AssetsDisplayInstance<Throw
     }
     public @Nullable LuaAnimStateMachine<ThrowableAnimStateContext> getAnimStateMachine() {
         return this.animStateMachine;
+    }
+    public @Nullable _ItemTransform getEntityTransform() {
+        return this.getPojo().getEntityTransform();
     }
 
     // --------Deprecated--------
