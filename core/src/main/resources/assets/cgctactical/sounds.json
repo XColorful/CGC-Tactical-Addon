@@ -1,0 +1,19 @@
+{
+	"entity.grenade.bounce": {
+		"subtitle": "subtitle.cgctactical.entity.grenade.bounce",
+		"sounds": [
+			{
+				"name": "cgctactical:entity/grenade_bounce"
+			}
+		]
+	},
+	"player.ring": {
+		"subtitle": "subtitle.cgctactical.player.ring",
+		"sounds": [
+			{
+				"name": "cgctactical:player/ring",
+				"stream": true
+			}
+		]
+	}
+}
