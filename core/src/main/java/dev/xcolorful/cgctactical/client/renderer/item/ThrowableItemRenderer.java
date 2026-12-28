@@ -12,6 +12,7 @@ import dev.xcolorful.cgctactical.core.api.item.IThrowable;
 import dev.xcolorful.cgctactical.core.api.item.throwable.IThrowableGetter;
 import dev.xcolorful.customgun.client.animation.statemachine.LuaAnimStateMachine;
 import dev.xcolorful.customgun.client.api.animation.statemachine.GunAnimationState;
+import dev.xcolorful.customgun.client.api.event.IRenderHandEvent;
 import dev.xcolorful.customgun.client.api.event.render.BeforeRenderHandEvent;
 import dev.xcolorful.customgun.client.api.renderer.KeepingItemRenderer;
 import dev.xcolorful.customgun.client.compat.itemphysic.ItemPhysicCompat;
@@ -124,6 +125,19 @@ public class ThrowableItemRenderer extends AnimateGeoItemRenderer<TacticalModelO
         modelObject.cleanCameraAnimationTransform();
     }
 
+    @Override
+    public void renderFirstPerson(PoseStack poseStack,
+                                  IRenderHandEvent event,
+                                  ItemDisplayContext ctx,
+                                  int light, float partialTick,
+                                  LocalPlayer player, ItemStack throwableItem) {
+        @Nullable TacticalModelObject modelObject = this.getModel(throwableItem);
+        // 非实体渲染不隐藏 entity_hide 节点
+        if (modelObject != null) modelObject.setEntityRendering(false);
+
+        super.renderFirstPerson(poseStack, event, ctx, light, partialTick, player, throwableItem);
+    }
+
     // --------IBlockEntityWithoutLevelRenderer--------
 
     @Override
@@ -148,6 +162,9 @@ public class ThrowableItemRenderer extends AnimateGeoItemRenderer<TacticalModelO
         @Nullable TacticalModelObject modelObject = throwableDisplayInstance.getModelObject();
         @Nullable var modelTextureLocation = throwableDisplayInstance.getTextureLocation();
         @Nullable var slotTextureLocation = throwableDisplayInstance.getSlotTextureLocation();
+
+        // 非实体渲染不隐藏 entity_hide 节点
+        if (modelObject != null) modelObject.setEntityRendering(false);
 
         poseStack.pushPose(); {
             if (transformType == ItemDisplayContext.GUI
