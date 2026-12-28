@@ -74,7 +74,13 @@ public class ThrowableEntityRenderer extends EntityRenderer<ThrowableProjectile>
             poseStack.translate(0, 1.5, 0);
             poseStack.scale(-1, -1, 1);
             RenderType renderType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);
-            modelObject.render(poseStack, ItemDisplayContext.GROUND, renderType, packedLight, OverlayTexture.NO_OVERLAY);
+            // 26.2 延迟渲染下模型要到 flush 阶段才读取该状态，须在 submit 阶段设好且不能随即还原
+            modelObject.setEntityRendering(true);
+            try {
+                modelObject.render(poseStack, ItemDisplayContext.GROUND, renderType, packedLight, OverlayTexture.NO_OVERLAY);
+            } finally {
+                modelObject.setEntityRendering(false);
+            }
         }
         poseStack.popPose();
     }
