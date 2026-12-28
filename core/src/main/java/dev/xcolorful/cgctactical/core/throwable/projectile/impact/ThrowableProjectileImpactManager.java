@@ -53,6 +53,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         }
     }
 
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     @Override
     public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
@@ -82,6 +83,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             if (!iThrowableProjectile.getShouldBounce(throwableProjectile) || brokeOnGround) {
                 // 落地 -> 触发具体效果
                 throwableProjectile.setDeltaMovement(Vec3.ZERO);
+                throwableProjectile.setPos(throwableProjectile.position().lerp(blockHitResult.getLocation(), 0.8D));
                 this.releaseImpact(iThrowableProjectile, throwableProjectile);
                 iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
                 throwableProjectile.discard();
@@ -89,7 +91,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             }
 
             // 弹跳
-            this.bounce(throwableProjectile, blockHitResult, iThrowableProjectile);
+            this.bounce(tickContext, throwableProjectile, blockHitResult, iThrowableProjectile);
         }
     }
 
@@ -110,26 +112,28 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         // 无上述数据 -> 烟雾行为（tick 40 释放粒子与音效），无需在此触发
     }
 
-    protected void bounce(Entity throwableProjectile, BlockHitResult blockHitResult,
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
+    protected void bounce(IThrowableProjectileProcessRuntime.TickContext tickContext,
+                          Entity throwableProjectile, BlockHitResult blockHitResult,
                           IThrowableProjectile iThrowableProjectile) {
-        double factor = iThrowableProjectile.getBounceFactor(throwableProjectile);
-        float gravity = iThrowableProjectile.getGravity(throwableProjectile);
         Direction direction = blockHitResult.getDirection();
-        Vec3 deltaMovement = throwableProjectile.getDeltaMovement();
-        Vec3 reflected = switch (direction.getAxis()) {
-            case X -> deltaMovement.multiply(-factor / 1.5, factor, factor);
-            case Y -> {
-                Vec3 newVec = deltaMovement.multiply(factor, -factor / 2.5, factor);
-                if (newVec.y() < gravity) {
-                    newVec = newVec.multiply(1, 0, 1);
-                }
-                yield newVec;
-            }
-            case Z -> deltaMovement.multiply(factor, factor, -factor / 1.5);
-        };
+        Vec3 originalMovement = tickContext.deltaMovement;
+        Vec3 reflected = bounceVector(direction, originalMovement, iThrowableProjectile, throwableProjectile);
+        tickContext.deltaMovement = reflected;
         throwableProjectile.setDeltaMovement(reflected);
 
-        double speed = throwableProjectile.getDeltaMovement().length();
+        // 先向碰撞点推进 80%，剩余位移按反弹方向结算
+        Vec3 start = tickContext.startPos;
+        Vec3 hit = blockHitResult.getLocation();
+        if (direction == Direction.UP && start.y() - hit.y() < 0.01D) {
+            hit = new Vec3(hit.x(), start.y(), hit.z());
+        }
+        Vec3 bouncedStart = start.lerp(hit, 0.8D);
+        Vec3 restMovement = start.add(originalMovement).subtract(bouncedStart);
+        Vec3 reflectedRest = bounceVector(direction, restMovement, iThrowableProjectile, throwableProjectile);
+        tickContext.endPos = bouncedStart.add(reflectedRest);
+
+        double speed = originalMovement.length();
         if (speed > 0.1) {
             Level level = throwableProjectile.level();
             Vec3 hitPos = blockHitResult.getLocation();
@@ -141,5 +145,22 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
                     ModSounds.GRENADE_BOUNCE.get(), SoundSource.AMBIENT, 2.0F, 1.0F);
         }
+    }
+
+    private static Vec3 bounceVector(Direction direction, Vec3 movement,
+                                     IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
+        double factor = iThrowableProjectile.getBounceFactor(throwableProjectile);
+        float gravity = iThrowableProjectile.getGravity(throwableProjectile);
+        return switch (direction.getAxis()) {
+            case X -> movement.multiply(-factor / 1.5, factor, factor);
+            case Y -> {
+                Vec3 newVec = movement.multiply(factor, -factor / 2.5, factor);
+                if (newVec.y() < gravity) {
+                    newVec = newVec.multiply(1, 0, 1);
+                }
+                yield newVec;
+            }
+            case Z -> movement.multiply(factor, factor, -factor / 1.5);
+        };
     }
 }

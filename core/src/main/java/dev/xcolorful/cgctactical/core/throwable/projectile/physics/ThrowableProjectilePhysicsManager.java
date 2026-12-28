@@ -8,9 +8,11 @@ import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowabl
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.core.util.Mth;
 import dev.xcolorful.customgun.core.util.RayTraceUtils;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
@@ -81,6 +83,7 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         );
     }
 
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
     @Override
     public void physicMove(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
@@ -101,14 +104,28 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         // 运动时的旋转（不包含自转）
         _this.setXRot(ThrowableProjectile.lerpRotation(_this.xRotO, _this.getXRot()));
         _this.setYRot(ThrowableProjectile.lerpRotation(_this.yRotO, _this.getYRot()));
-        // 位置更新
-        double nextPosX = _this.getX() + x;
-        double nextPosY = _this.getY() + y;
-        double nextPosZ = _this.getZ() + z;
+        // 位置更新（endPos 已由 physicTick / impactTick 结算碰撞与弹跳）
+        double nextPosX = tickContext.endPos.x;
+        double nextPosY = tickContext.endPos.y;
+        double nextPosZ = tickContext.endPos.z;
+        // 阻力
+        float drag = 0.99F;
+        if (_this.isInWater()) {
+            Level level = _this.level();
+            for (int i = 0; i < 4; i++) {
+                level.addParticle(ParticleTypes.BUBBLE,
+                        nextPosX - x * 0.25D, nextPosY - y * 0.25D, nextPosZ - z * 0.25D,
+                        x, y, z);
+            }
+            drag = 0.8F;
+        }
+        Vec3 nextMovement = thisTickMovement.scale(drag);
+        if (!_this.isNoGravity()) {
+            float gravity = iThrowableProjectile.getGravity(_this);
+            nextMovement = nextMovement.add(0.0D, -gravity, 0.0D);
+        }
+        _this.setDeltaMovement(nextMovement);
         _this.setPos(nextPosX, nextPosY, nextPosZ);
-        // 重力
-        float gravity = iThrowableProjectile.getGravity(_this);
-        _this.setDeltaMovement(thisTickMovement.add(0.0D, -gravity, 0.0D));
 
         tickContext.group.projectileEffectManager().moveEffect(tickContext, iThrowableProjectile, throwableProjectile);
     }
