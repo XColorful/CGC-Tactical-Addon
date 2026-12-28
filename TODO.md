@@ -24,6 +24,12 @@
   - 注册 `ModEntities` / `ModEffects` / `ModSounds`、客户端基础渲染器 `ThrowableEntityRenderer`
   - 物品侧 `ThrowableImpactManager.throwItem` 已生成实体；`S2CMessageNearbyExplosion` 字段与发送（`CustomExplosion`）已实现
   - 未完成项移至下方待完成列表
+- 投掷物粒子与音效层（#17 `Throwable-effect-impl`）：
+  - `ThrowableProjectileEffectManager` 实现 `moveEffect` 客户端尾迹粒子与烟雾粒子（无 `explode` / `cloud` / `stun` 数据时自 tick 40 释放粒子与服务端 `release` 音效）
+  - 尾迹/云粒子统一经 `ParticleUtils.parseParticle` 解析（涵盖非 `SimpleParticleType`），尾迹解析失败回退 `ParticleTypes.SMOKE`、云粒子解析失败记录 debug 日志
+  - `impactEffect` 接入引信到期与落地流程，服务端播放 display `death` 音效
+  - 补齐 `assets/cgctactical/sounds.json`（`grenade_bounce`、`player.ring`）与 CC-BY-SA 占位 ogg，语言文件补 `BLIND` / `DEAFENED` 效果名与音效字幕
+  - 遗留：`ThrowableProjectileEffectManager` 的音效 key / 音量 / 烟雾常量仍硬编码，标注待迁入 POJO（`@PureAiGenerated`）
 
 ## 等待 CGC 前置（未列入当前 PR 顺序）
 
@@ -32,23 +38,12 @@
 
 ## 待完成（按预计 PR 顺序，开始前需重新对齐）
 
-### 1. `Throwable-effect-impl` — 投掷物粒子与音效层补全
-
-- 效果层（`ThrowableProjectileEffectManager` 目前为 TODO 桩）：
-  - `moveEffect`：客户端尾迹/烟雾粒子；解析 `_EntityData.tailParticlesLocation`、`_CloudData.particlesLocation` 为 `ParticleOptions`（当前只有 `CloudImpactManager.toParticleOptions` 处理了 `SimpleParticleType` 的云粒子，tail 粒子尚未使用），并补不可解析时的回退
-  - `impactEffect`：撞击粒子/音效；当前全仓没有调用点，需要接入撞击/落地流程
-  - 核对 `toParticleOptions` 对非 `SimpleParticleType` 粒子（colored/block 等）的支持
-  - 无 `explode` / `cloud` / `stun` 数据时的烟雾行为（tick 40 释放粒子与音效）
-- 占位资产与语言：
-  - 补齐 `assets/cgctactical/sounds.json` 与 `grenade_bounce` / `player_ring` 的 CGC CC-BY-SA 占位 ogg（当前缺失，播放会静默失败）
-  - 语言文件补 `BLIND` / `DEAFENED` 名称（`effect.cgctactical.blinded` / `deafened`）
-
-### 2. `Throwable-entity-render-impl` — 投掷物实体渲染显示补全
+### 1. `Throwable-entity-render-impl` — 投掷物实体渲染显示补全
 
 - `ThrowableEntityRenderer` 应用 `ThrowableDisplay.entity_transform`（缺省回退 LRTactical 默认变换）
 - 接线 `TacticalModelObject.setEntityRendering`（`entity_hide` 节点当前空转；26.2+ 需在 submit 阶段设好且不能随即还原）
 
-### 3. `Throwable-physics-impl` — 投掷物物理与行为补全
+### 2. `Throwable-physics-impl` — 投掷物物理与行为补全
 
 - `ThrowableProjectilePhysicsManager` 对照 LRTactical 核对并补齐阻力、入水等（当前只有重力、方块/实体射线、多段弹跳、落地破碎、朝向更新）
 - 核对并实现 `_ExplodeData.trigger_on_explode`（当前只解析未使用）
@@ -56,31 +51,31 @@
 - 清理未接线的 `ForgeThrowableProjectile` / `ForgeModEntities`（当前注册走 `register(supplier)`，未使用 `IRegistrar.registerEntity` 的工厂映射）：删除或按 CGC 方式接线
 - `manager_group` 赋值与分派等待 CGC 前置（见上）
 
-### 4. `Throwable-entity-docs` — 投掷物实体文档补全
+### 3. `Throwable-entity-docs` — 投掷物实体文档补全
 
 - #16 未改任何文档；补 `docs/api/core/throwable/projectile/**`、`docs/api/core/entity/**` 相关 API 文档
 - 更新 `docs/architecture/core/Home.md`、`docs/architecture/core/api/api-index.md` 与 throwable 框架/管理器文档
 - 按 wiki-role 检查 wiki 数据字段与 `Term Translation` 是否需要更新
 - 若文档已随前序 PR 逐步补齐，本项可取消
 
-### 5. `Throwable-screen-shake-impl` — 投掷物屏幕晃动
+### 4. `Throwable-screen-shake-impl` — 投掷物屏幕晃动
 
 - 补 `_S2CMessageNearbyExplosion.handle`（字段与发送已在 #16 `CustomExplosion` 完成）
 - 注册 `COMPUTE_CAMERA_ANGLES_EVENT`，按 LRTactical 公式随距离/时间衰减，乘 `RenderConfig.EXPLODE_SCREEN_SHAKE_MULTIPLIER`；处理旁观者与载具衰减
 
-### 6. `Throwable-blind-impl` — 致盲白屏
+### 5. `Throwable-blind-impl` — 致盲白屏
 
 - 依赖 #16 已注册的 `BLIND` 效果
 - **不使用 `GameRendererMixin` 全屏 fill**；复用 CGC 归零圈的纯色渲染：`RENDER_TRANSLUCENT_EVENT` + `ClientRenderRegistry.CustomRenderType.SolidTranslucentColor` / `SolidOpaqueColor`（26.2+ 走 `SUBMIT_CUSTOM_GEOMETRY_EVENT`）
 - 摄像机实体为当前玩家时，在摄像机周围画一个白正方体
 - alpha 随 `BLIND` 剩余时间衰减（>100 tick 不透明，之后线性淡出），`RenderConfig.BLACK_FLASH` 决定白色或黑色
 
-### 7. `Throwable-deafened-impl` — 致聋音效
+### 6. `Throwable-deafened-impl` — 致聋音效
 
-- 依赖 #16 已注册的 `DEAFENED` 效果与第 1 项的 `player_ring` 占位音效
+- 依赖 #16 已注册的 `DEAFENED` 效果与已完成项 `Throwable-effect-impl` 的 `player_ring` 占位音效
 - 客户端 `SoundHandler`（降低已有声音，放过耳鸣/爆炸等例外）与 `StunRingingSound` 循环耳鸣（复用 `ModSounds.DEAFENED_RING`）
 
-### 8. `Tactical-pose-skeleton` — 物品姿态接入骨架与 EMF/FA 兼容
+### 7. `Tactical-pose-skeleton` — 物品姿态接入骨架与 EMF/FA 兼容
 
 - 接入 Forge `IClientItemExtensions#getArmPose`（参照 CGC `GunItemMixin` 及 `GunItemPoseCorrection`），提供默认 `getArmPose`（参照 CGC `GunItem.getArmPose`：主手 `CROSSBOW_HOLD`、副手 `EMPTY`）
 - 1.20.1 `PlayerRenderer#getArmPose`：使用物品时先按 `UseAnim` 匹配，`BOW` → `BOW_AND_ARROW`，**早于** Forge `IClientItemExtensions#getArmPose`；`DRINK` / `EAT` 不在该分支（只用于第一人称 `ItemInHandRenderer` 等），会落到 Forge `getArmPose`
@@ -89,7 +84,7 @@
   - 第一人称手臂的 EMF 动画暂停复用 CGC 现有 `EntityModelFeaturesCompat`，不要重复实现
 - 本 PR 不改三类物品的具体固定 pose 行为
 
-### 9. `Tactical-pose-impl` — 三类物品第三人称姿势（替代 playerAnimator）
+### 8. `Tactical-pose-impl` — 三类物品第三人称姿势（替代 playerAnimator）
 
 - 现状：LRTactical 投掷物使用 `UseAnim.BOW`（addon `ThrowableItem` 已有）；消耗品使用 `UseAnim.DRINK`（`Consumable-runtime-impl` 补）；近战无 use 动画
 - 冲突处理：
@@ -104,7 +99,7 @@
 - 覆盖三类物品（含已完成近战）；`_AssetsDisplay.thirdPersonAnimation` 的 `Object` TODO 占位不再扩展
 - 不包含 LRTactical `compat/player_animator`（`ThirdPersonAnimationConfig`、动画层、`IdleAnimationHandler`、`MeleeAnimationListener` 等）
 
-### 10. `Consumable-skeleton` — 消耗品管理器框架
+### 9. `Consumable-skeleton` — 消耗品管理器框架
 
 - 新增 `core/api/consumable` 管理器框架：与 Melee / Throwable 同构的主管理器、子管理器、ManagerGroup、Runtime 接口，并接入 `CgcTactical.getConsumableManager()`
 - 子管理器职责划分在实现前确定（保持与现有两套框架风格一致）
@@ -112,14 +107,14 @@
 - `ConsumableUseEvent` 事件 API（LRTactical 扩展点；如保留则以 CGC 事件体系注册）
 - 本 PR 不改 `ConsumableItem` 的现有行为
 
-### 11. `Consumable-data` — 消耗品数据补全
+### 10. `Consumable-data` — 消耗品数据补全
 
 - `ConsumableData.use_mode`（`HOLD` / `TOGGLE`）
 - `ConsumableData.remove_effects` 与 `_RemoveEffectSelector`（`@beneficial` / `@harmful` / `@neutral` 分类选择器）
 - 同步更新现有资源读取/网络同步/客户端缓存的对应字段
 - 同步更新 wiki 的数据字段说明
 
-### 12. `Consumable-runtime-impl` — 消耗品基础使用流程
+### 11. `Consumable-runtime-impl` — 消耗品基础使用流程
 
 - 补全 `ConsumableItem` 的使用生命周期：
   - `use`：副手失败、绘制中/冷却检查、`startUsingItem`
@@ -128,21 +123,21 @@
   - `finishUsingItem` / `onUseTick`：toggle 模式读条完成后在服务端结算并 `stopUsingItem`
 - 服务端处理 `C2SMessageCombatantConsumable_cancel`：toggle 模式下停止使用，不触发完成效果
 
-### 13. `Consumable-effect-impl` — 消耗品使用效果与消耗
+### 12. `Consumable-effect-impl` — 消耗品使用效果与消耗
 
 - 使用效果：`heal`、`remove_effects`（按分类/指定效果）、`effects`（chance/ambient/visible/showIcon）、`food`/`saturation`
 - 冷却、耐久 `hurtAndBreak` 或 `shrink`、玩家统计与创造模式不消耗、触发 `ConsumableUseEvent`
 - 静默破坏：核对 `IConsumable.silentBreak` 与 LRTactical `spawnParticleOnBreak` 的语义，补 `LivingEntityMixin.breakItem` 等价处理
 
-### 14. `Consumable-input-impl` — 消耗品按键
+### 13. `Consumable-input-impl` — 消耗品按键
 
 - 客户端 `ConsumableInputHandler`：监听原版使用键（键盘 + 鼠标，按 CGC input/事件体系实现）按下时，若主手正在使用 toggle 模式消耗品，则停止使用、发送 `C2SMessageCombatantConsumable_cancel` 并吞掉该次点击
-- 依赖第 11 项数据与第 12 项 toggle 模式行为，因此排在其后
+- 依赖第 10 项数据与第 11 项 toggle 模式行为，因此排在其后
 
-### 15. `Consumable-input-compat` — 松开使用键兼容
+### 14. `Consumable-input-compat` — 松开使用键兼容
 
 - 阻止 toggle 模式在松开使用键时被原版 `releaseUsingItem` 取消（对应 LRTactical `MinecraftMixin`，按跨版本 mixin/compat 规范实现）
-- 依赖第 14 项，单独验证松开使用键路径
+- 依赖第 13 项，单独验证松开使用键路径
 
 ## 明确不做
 
