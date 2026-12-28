@@ -41,8 +41,7 @@ public class CustomExplosion extends ServerExplosion {
     private final double x;
     private final double y;
     private final double z;
-    @Nullable
-    private final Entity source;
+    private final @Nullable Entity source;
     private final float radius;
     private final DamageSource damageSource;
     private final ExplosionDamageCalculator damageCalculator;
