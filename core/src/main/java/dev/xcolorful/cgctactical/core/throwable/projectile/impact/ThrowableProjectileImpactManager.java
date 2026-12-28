@@ -15,6 +15,7 @@ import dev.xcolorful.cgctactical.core.throwable.projectile.impact.stun.StunImpac
 import dev.xcolorful.customgun.core.util.EntityUtils;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -95,12 +96,26 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         }
     }
 
+    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview
+    @Override
+    public boolean onHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
+                          DamageSource damageSource, float amount) {
+        @Nullable ThrowableIndexInstance indexInstance = iThrowableProjectile.getThrowableIndexInstanceCache();
+        if (indexInstance == null) return false;
+
+        ThrowableData throwableData = indexInstance.getThrowableData();
+        if (throwableData.getExplodeData() != null) {
+            return ExplodeImpactManager.INSTANCE.onHurt(iThrowableProjectile, throwableProjectile, damageSource, amount);
+        }
+        return false;
+    }
+
     @Override
     public void releaseImpact(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
         @Nullable ThrowableIndexInstance indexInstance = iThrowableProjectile.getThrowableIndexInstanceCache();
         if (indexInstance == null) return;
 
-        // TODO 等 CGC manager_group 确定了个统一的方式再考虑下面这个写法要不要去掉
+        // 默认组由基类按投掷物数据类型手动分派到各效果子管理器
         ThrowableData throwableData = indexInstance.getThrowableData();
         if (throwableData.getExplodeData() != null) {
             ExplodeImpactManager.INSTANCE.releaseImpact(iThrowableProjectile, throwableProjectile);

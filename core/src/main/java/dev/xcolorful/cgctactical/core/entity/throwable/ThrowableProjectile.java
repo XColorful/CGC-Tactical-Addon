@@ -1,6 +1,8 @@
 package dev.xcolorful.cgctactical.core.entity.throwable;
 
 import dev.xcolorful.cgctactical.CgcTactical;
+import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
+import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.ThrowableProjectileDataAccessor;
 import dev.xcolorful.cgctactical.core.api.resource.ResourceApi;
@@ -12,6 +14,7 @@ import dev.xcolorful.customgun.core.api.resource.ResourceTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -96,6 +99,16 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
         IThrowableProjectileProcessRuntime.TickContext tickContext = new IThrowableProjectileProcessRuntime.TickContext(group, logicalSide);
 
         this.processTick(tickContext, this, this);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    @Override
+    public boolean hurt(@NotNull DamageSource damageSource, float amount) {
+        if (!this.level().isClientSide() && this.onHurt(this, this, damageSource, amount)) {
+            return true;
+        }
+        return super.hurt(damageSource, amount);
     }
 
     /**
@@ -267,6 +280,14 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     }
     @Override public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext, IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
         tickContext.group.projectileImpactManager().impactTick(tickContext, iThrowableProjectile, throwableProjectile);
+    }
+    @NeedHumanReview
+    @PureAiGenerated
+    @Override public boolean onHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
+                                    DamageSource damageSource, float amount) {
+        return CgcTactical.getThrowableProjectileManager().getProjectileManagerGroup(this.getManagerGroupTag(this))
+                .projectileImpactManager()
+                .onHurt(iThrowableProjectile, throwableProjectile, damageSource, amount);
     }
     @Override public void releaseImpact(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
         CgcTactical.getThrowableProjectileManager().getProjectileManagerGroup(this.getManagerGroupTag(this))
