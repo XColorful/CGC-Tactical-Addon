@@ -157,12 +157,18 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             BlockState state = level.getBlockState(resultPos);
             double speed = throwableProjectile.getDeltaMovement().length();
             if (speed > 0.1) {
-                SoundEvent event = state.getSoundType().getStepSound();
+                var event =
+                        // [1.20.1, 26.4)
+                        state.getSoundType().getStepSound();
+                        // [26.4, )
+//                        state.getSounds(level, resultPos, null).stepSound().orElse(null);
                 Vec3 hitPos = blockHitResult.getLocation();
 
                 // TODO 未来可能要统一提取play sound方式
+                if (event != null) {
                 level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
                         event, SoundSource.AMBIENT, 2.0F, 1.0F);
+                }
                 level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
                         ModSounds.GRENADE_BOUNCE.get(), SoundSource.AMBIENT, 2.0F, 1.0F);
             }
