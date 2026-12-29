@@ -8,4 +8,8 @@ public class PlannedRefactor {
     public static final boolean ITEM_COOLDOWN_FINISH_EVENT = false;
     // 一次只能丢一个？创造模式不扣物品？
     public static final boolean THROWABLE_COUNT = false;
+    // 重构投掷物弹跳逻辑
+    public static final boolean TRUE_THROWABLE_BOUNCE = false;
+    // 投掷物碰撞时提前爆炸的逻辑
+    public static final boolean THROWABLE_EARLY_EXPLODE = true;
 }
