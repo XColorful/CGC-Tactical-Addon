@@ -30,8 +30,8 @@ flowchart RL
 |投掷物子管理器|对应接口名称|职责简述|
 |:--|:--|:--|
 |投掷物管理器（主管理器）|`IThrowableManager`|调度其他投掷物子管理器|
-|投掷物作用管理器|`IThrowableImpactManager`||
-|投掷物进程管理器|`IThrowableProcessManager`||
+|投掷物作用管理器|`IThrowableImpactManager`|处理投掷物物品使用逻辑|
+|投掷物进程管理器|`IThrowableProcessManager`|处理投掷物物品使用中逻辑|
 
 ### 投掷物子管理器
 > 主管理器及子管理器都实现的接口
@@ -54,6 +54,10 @@ flowchart RL
 ## 投掷物进程管理器
 > 前往[投掷物进程管理器](./process/throwable-process-manager.md)
 
+## 投射物
+投射物（`ThrowableProjectile`）的 tick 流程由独立的投射物管理器框架驱动：
+> 前往[投射物框架](./projectile/throwable-projectile-framework.md)
+
 # English
 
 The throwable framework is designed with a **Main Manager** orchestrating various **Sub-Managers**, splitting functionalities into distinct components:
@@ -61,8 +65,8 @@ The throwable framework is designed with a **Main Manager** orchestrating variou
 |Throwable Sub-Manager|Corresponding Interface|Responsibility Summary|
 |:--|:--|:--|
 |Throwable Manager (Main)|`IThrowableManager`|Orchestrates other Throwable Sub-Managers|
-|Throwable Impact Manager|`IThrowableImpactManager`||
-|Throwable Process Manager|`IThrowableProcessManager`||
+|Throwable Impact Manager|`IThrowableImpactManager`|Handles throwable item use logic|
+|Throwable Process Manager|`IThrowableProcessManager`|Handles logic while a throwable item is in use|
 
 ### Throwable Sub-Manager
 > The common interface implemented by both the Main Manager and all Sub-Managers
@@ -84,3 +88,7 @@ A combination of sub-managers that the Main Manager can hold, identified by `man
 
 ## Throwable Process Manager
 > Go to [Throwable Process Manager](./process/throwable-process-manager.md#English)
+
+## Throwable Projectile
+The tick flow of Throwable projectiles (`ThrowableProjectile`) is driven by a separate Throwable projectile manager framework:
+> Go to [Throwable Projectile Framework](./projectile/throwable-projectile-framework.md#English)
