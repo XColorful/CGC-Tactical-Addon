@@ -23,6 +23,9 @@
 ### 实体
 > _./core/entity_
 
+- Throwable Projectile：投射物
+	- ThrowableProjectile：投射物
+	- EffectCloudEntity：效果云
 - Living Combatant (aspect)：战斗生物（切面）
 	- LivingCombatantCooldown：物品冷却、近战冷却
 	- LivingCombatantDraw：切换物品
@@ -105,6 +108,19 @@
 - Process：投掷物进程
 	- [ThrowableProcessManager](./throwable/process/throwable-process-manager.md)：投掷物进程管理器
 
+[投射物框架](./throwable/projectile/throwable-projectile-framework.md)
+- [ThrowableProjectileManager](./throwable/projectile/throwable-projectile-manager.md)：投射物管理器（全能易用门面）
+
+🤔深度定制投射物：[注册投射物管理器组](./throwable/projectile/register-throwable-projectile-manager-group.md)
+- Effect：投射物效果
+	- [ThrowableProjectileEffectManager](./throwable/projectile/effect/throwable-projectile-effect-manager.md)：投射物效果管理器
+- Impact：投射物作用
+	- [ThrowableProjectileImpactManager](./throwable/projectile/impact/throwable-projectile-impact-manager.md)：投射物作用管理器
+- Physics：投射物物理
+	- [ThrowableProjectilePhysicsManager](./throwable/projectile/physics/throwable-projectile-physics-manager.md)：投射物物理管理器
+- Process：投射物进程
+	- [ThrowableProjectileProcessManager](./throwable/projectile/process/throwable-projectile-process-manager.md)：投射物进程管理器
+
 ### 工具
 > _./core/util_
 
@@ -140,6 +156,9 @@ Module division based on the `dev.xcolorful.cgctactical.core` top-level package
 ### Entity
 > _./core/entity_
 
+- Throwable Projectile:
+	- ThrowableProjectile: Throwable projectile
+	- EffectCloudEntity: Effect cloud
 - Living Combatant (aspect):
 	- LivingCombatantCooldown: Item cooldown, melee cooldown
 	- LivingCombatantDraw: Draw item
@@ -221,6 +240,20 @@ Module division based on the `dev.xcolorful.cgctactical.core` top-level package
 	- [ThrowableImpactManager](./throwable/impact/throwable-impact-manager.md#English): Throwable impact manager
 - Process:
 	- [ThrowableProcessManager](./throwable/process/throwable-process-manager.md#English): Throwable process manager
+
+Throwable projectile (`core/throwable/projectile`):
+[Throwable Projectile Framework](./throwable/projectile/throwable-projectile-framework.md#English)
+- [ThrowableProjectileManager](./throwable/projectile/throwable-projectile-manager.md#English): Throwable projectile manager (almighty easy-to-use facade)
+
+🤔Deeply customized throwable projectile: [Register ThrowableProjectileManagerGroup](./throwable/projectile/register-throwable-projectile-manager-group.md)
+- Effect:
+	- [ThrowableProjectileEffectManager](./throwable/projectile/effect/throwable-projectile-effect-manager.md#English): Throwable projectile effect manager
+- Impact:
+	- [ThrowableProjectileImpactManager](./throwable/projectile/impact/throwable-projectile-impact-manager.md#English): Throwable projectile impact manager
+- Physics:
+	- [ThrowableProjectilePhysicsManager](./throwable/projectile/physics/throwable-projectile-physics-manager.md#English): Throwable projectile physics manager
+- Process:
+	- [ThrowableProjectileProcessManager](./throwable/projectile/process/throwable-projectile-process-manager.md#English): Throwable projectile process manager
 
 ### Utility
 > _./core/util_

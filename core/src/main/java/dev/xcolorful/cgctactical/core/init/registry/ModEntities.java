@@ -16,12 +16,21 @@ public class ModEntities {
 
     public static final IRegistryObject<EntityType<ThrowableProjectile>> THROWABLE_PROJECTILE = ENTITY_TYPES.register(CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation().getPath(), () -> EntityType.Builder
             .<ThrowableProjectile>of(ThrowableProjectile::new, MobCategory.MISC)
-                    .sized(0.25f, 0.25f)
+                    /*
+                    1格是 0.0625 * 16 = 1
+                    半砖是 0.0625 * 16 * 0.5 = 0.5
+                    0.125更好扔进半砖高的缝隙
+                     */
+                    .sized(0.125f, 0.125f)
                     .noSummon()
                     .noSave()
-                    .clientTrackingRange(10)
-                    .updateInterval(4)
-                    .dontTrackDeltas()
+                    /*
+                    64 * 16 = 1024
+                    对烟雾弹的话确实需要，但仅限于个别有超大地图的玩法
+                     */
+                    .clientTrackingRange(64)
+                    .updateInterval(1)
+//                    .dontTrackDeltas()
             .build(CustomGun.getMcRegistry().createResourceKey(Registries.ENTITY_TYPE, CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation()))
     );
 
