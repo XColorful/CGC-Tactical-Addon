@@ -77,6 +77,8 @@
 ### 渲染器
 > _./client/renderer_
 
+- Camera：摄像机
+	- ScreenShakeHandler：屏幕晃动处理器
 - Item：物品
 
 ### 资源
@@ -167,6 +169,8 @@ Module division based on the `dev.xcolorful.cgctactical.client` top-level packag
 ### Renderer
 > _./client/renderer_
 
+- Camera:
+	- ScreenShakeHandler: Screen shake handler
 - Item
 
 ### Resource
