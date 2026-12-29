@@ -2,6 +2,7 @@ package dev.xcolorful.cgctactical.core.api.throwable.projectile.impact;
 
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 
 public interface IThrowableProjectileImpactRuntime {
@@ -11,6 +12,16 @@ public interface IThrowableProjectileImpactRuntime {
 
     void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext,
                     IThrowableProjectile iThrowableProjectile, Entity throwableProjectile);
+
+    /**
+     * 投掷物原版受击流程
+     * <ul>
+     *     <li>同 {@link dev.xcolorful.customgun.core.util.EntityUtils#hurt} 封装</li>
+     * </ul>
+     * @return 是否接管原版受击流程
+     */
+    boolean onVanillaHurt(IThrowableProjectile iThrowableProjectile, Entity throwableProjectile,
+                          DamageSource damageSource, float amount);
 
     /**
      * 释放投掷物效果

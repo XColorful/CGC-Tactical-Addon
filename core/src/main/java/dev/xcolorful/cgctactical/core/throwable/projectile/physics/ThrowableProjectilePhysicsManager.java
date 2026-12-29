@@ -8,9 +8,11 @@ import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowabl
 import dev.xcolorful.cgctactical.core.entity.throwable.ThrowableProjectile;
 import dev.xcolorful.customgun.core.util.Mth;
 import dev.xcolorful.customgun.core.util.RayTraceUtils;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
@@ -44,9 +46,6 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         tickContext.deltaMovement = throwableProjectile.getDeltaMovement();
         tickContext.endPos = tickContext.startPos.add(tickContext.deltaMovement);
 
-        if (tickContext.logicalSide.isClient()) return;
-        // ----仅逻辑服务端执行----
-
         // ----Block射线检测----
 
         ClipContext context = new ClipContext(tickContext.startPos, tickContext.endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, throwableProjectile);
@@ -66,6 +65,7 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         // ----Entity射线检测----
 
         Entity owner = throwableProjectile instanceof Projectile projectile ? projectile.getOwner() : null;
+        Entity vehicle = throwableProjectile.getVehicle();
         tickContext.entityHitResults = RayTraceUtils.EntityTrace.rayTraceEntities(
                 throwableProjectile,
                 owner,
@@ -76,7 +76,8 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
                         && entity.isAlive()
                         && entity.isPickable()
                         && !entity.isSpectator()
-                        && !entity.equals(owner),
+                        && !entity.equals(owner)
+                        && !entity.equals(vehicle),
                 (entity, hitPos) -> new IThrowableProjectilePhysicsRuntime.EntityHitResult(entity, hitPos)
         );
     }
@@ -84,6 +85,9 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
     @Override
     public void physicMove(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
+        if (throwableProjectile instanceof ThrowableProjectile projectile) {
+            projectile.checkInsideBlocks();
+        }
         Vec3 thisTickMovement = tickContext.deltaMovement;
 
         Entity _this = throwableProjectile;
@@ -101,14 +105,28 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         // 运动时的旋转（不包含自转）
         _this.setXRot(ThrowableProjectile.lerpRotation(_this.xRotO, _this.getXRot()));
         _this.setYRot(ThrowableProjectile.lerpRotation(_this.yRotO, _this.getYRot()));
-        // 位置更新
-        double nextPosX = _this.getX() + x;
-        double nextPosY = _this.getY() + y;
-        double nextPosZ = _this.getZ() + z;
+        // 位置更新（endPos 已由 physicTick / impactTick 结算碰撞与弹跳）
+        double nextPosX = tickContext.endPos.x;
+        double nextPosY = tickContext.endPos.y;
+        double nextPosZ = tickContext.endPos.z;
+        // 阻力
+        float drag = 0.99F;
+        if (_this.isInWater()) {
+            Level level = _this.level();
+            for (int i = 0; i < 4; i++) {
+                level.addParticle(ParticleTypes.BUBBLE,
+                        nextPosX - x * 0.25D, nextPosY - y * 0.25D, nextPosZ - z * 0.25D,
+                        x, y, z);
+            }
+            drag = 0.8F;
+        }
+        Vec3 nextMovement = thisTickMovement.scale(drag);
+        if (!_this.isNoGravity()) {
+            float gravity = iThrowableProjectile.getGravity(_this);
+            nextMovement = nextMovement.add(0.0D, -gravity, 0.0D);
+        }
+        _this.setDeltaMovement(nextMovement);
         _this.setPos(nextPosX, nextPosY, nextPosZ);
-        // 重力
-        float gravity = iThrowableProjectile.getGravity(_this);
-        _this.setDeltaMovement(thisTickMovement.add(0.0D, -gravity, 0.0D));
 
         tickContext.group.projectileEffectManager().moveEffect(tickContext, iThrowableProjectile, throwableProjectile);
     }
