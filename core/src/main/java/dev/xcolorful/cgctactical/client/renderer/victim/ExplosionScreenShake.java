@@ -9,12 +9,10 @@ import dev.xcolorful.customgun.core.api.event.IEvent;
 import dev.xcolorful.customgun.core.api.event.IEventHandler;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 @PureAiGenerated
 public class ExplosionScreenShake implements IEventHandler {
@@ -53,11 +51,10 @@ public class ExplosionScreenShake implements IEventHandler {
         if (shakeStrength <= 0) return;
 
         Minecraft mc = Minecraft.getInstance();
-        @Nullable ClientLevel level = mc.level;
-        if (level == null) return;
+        if (mc.level == null) return;
 
         this.shakeTime = shakeTime;
-        this.shakeStartTime = level.getGameTime() + ClientRenderUtils.getRenderFrameTime();
+        this.shakeStartTime = mc.level.getGameTime() + ClientRenderUtils.getRenderFrameTime();
         this.shakeRadius = radius;
         this.shakeAmplitude = amplitude * Mth.DEG_TO_RAD * shakeStrength;
         this.shakePos = position;
