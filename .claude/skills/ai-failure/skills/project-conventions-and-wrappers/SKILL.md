@@ -32,10 +32,12 @@ CGC Tactical Addon 0.0.36.2
      - **纯语法封装**：只包装表达式/调用、无业务语义且不作为扩展点的方法，用 `private`（需要时 `static`）+ 下划线前缀 `_xxx`，放在类最下面；有业务语义、复用或扩展用途的方法按正常命名与位置处理
      - **临时变量类型**：`ResourceLocation` / `Identifier` 等跨版本可能改名的返回类型用 `var` 承接（可 `@Nullable var`），变量名以 `location` 结尾，参数含 `ResourceLocation` 且非唯一参数时单独换行；`Vec3`、`CompoundTag` 等类型固定的变量显式声明，不滥用 `var`
      - **NBT**：经 `NBTUtils` 与专门的 `XxxTag` 类访问
+     - **帧率无关**：逐帧衰减/插值不得把 `partialTick` 直接当 lerp 系数（等效按帧指数衰减，帧率越高衰减越快且不是线性）；按游戏时间（`Level#getGameTime()` + `partialTick`）或真实 delta 计算，注释描述要与实现一致
      - **版本差异**：按版本区间注释规范写，不随意扩大改动面
 
 3. **先搜索既有实现再命名/新增**
    - 新增类名、方法名、注册名、资源 id 前搜索同类实现与文档，沿用已有命名与排版
+   - 客户端效果类对齐 CGC 同类实现的包路径与命名（如受击镜头效果在 `client/renderer/victim/`）；字段不要沿用参考实现里语义不明的名字（`shakeType` → `shakeOffset`）
    - 不保留旧项目前缀；冲突时遵循较新/较常用的模式并说明冲突
    - 不做与任务无关的"顺手改进"（Rule 3）
 
@@ -55,3 +57,4 @@ CGC Tactical Addon 0.0.36.2
 - `ThrowableEntityRenderer` 用显式 `@Nullable ResourceLocation` 临时变量；`_ThrowableProjectileSync` 对 `Vec3` 滥用 `var`（`3870ae63` / `6d05fd6a` → `5e8acf4` / `9b4a513`）
 - `EffectCloudEntity` getter/setter 成对混排并用 `isXXX`；`tick` 深层 if 嵌套；`getOwner` 纯语法封装未按 `private` + `_` + 置底（`6d05fd6a` / `61e3d367` → `9b4a513` / `881ac4a`）
 - 拆分 `manager_group` 子管理器后未写 `managerGroupTag`，运行时仍走基类临时分派（`61e3d367` / `881ac4a`）
+- `ExplosionScreenShake` 初版包名/类名/字段未对齐 CGC 同类受击效果（`client/renderer/victim/GunHurtBobTweak`），被改为 `client/renderer/victim/ExplosionScreenShake` 与 `shakeOffset`；`Mth.lerp(0.05 * partialTick, shakeTime, 0)` 被误称“线性衰减”且随帧率变化，后改为按游戏时间线性衰减（`9bbd3f5` → `7539fa2`）
