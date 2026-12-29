@@ -78,6 +78,7 @@
 > _./client/renderer_
 
 - Item：物品
+- Victim：受影响实体
 
 ### 资源
 > _./client/resource_
@@ -168,6 +169,7 @@ Module division based on the `dev.xcolorful.cgctactical.client` top-level packag
 > _./client/renderer_
 
 - Item
+- Victim
 
 ### Resource
 > _./client/resource_
