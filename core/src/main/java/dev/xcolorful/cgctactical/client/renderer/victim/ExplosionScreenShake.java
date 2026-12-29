@@ -1,9 +1,7 @@
-package dev.xcolorful.cgctactical.client.renderer.camera;
+package dev.xcolorful.cgctactical.client.renderer.victim;
 
 import dev.xcolorful.cgctactical.client.config.RenderConfig;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
-import dev.xcolorful.cgctactical.core.network.message.world.S2CMessageNearbyExplosion;
 import dev.xcolorful.customgun.client.api.event.IComputeCameraAnglesEvent;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.api.event.EventType;
@@ -15,18 +13,16 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
-@NeedHumanReview
 @PureAiGenerated
-public class ScreenShakeHandler implements IEventHandler {
+public class ExplosionScreenShake implements IEventHandler {
     private static class ScreenShakeHandlerHolder {
-        private static final ScreenShakeHandler INSTANCE = new ScreenShakeHandler();
+        private static final ExplosionScreenShake INSTANCE = new ExplosionScreenShake();
     }
-    public static ScreenShakeHandler get() {
+    public static ExplosionScreenShake get() {
         return ScreenShakeHandlerHolder.INSTANCE;
     }
-    protected ScreenShakeHandler() {}
+    protected ExplosionScreenShake() {}
 
     @Override public String getEventHandlerName() {
         return this.getClass().getName();
@@ -44,20 +40,19 @@ public class ScreenShakeHandler implements IEventHandler {
     private double shakeRadius = 0;
     private double shakeAmplitude = 0;
     private Vec3 shakePos = Vec3.ZERO;
-    private double shakeType = 0;
+    private double shakeType = 0; // TODO 谁家偏移用type命名的？
 
-    public void onNearbyExplosion(S2CMessageNearbyExplosion message) {
-        Minecraft mc = Minecraft.getInstance();
-        @Nullable LocalPlayer player = mc.player;
-        if (player == null || player.isSpectator()) return;
-
+    /**
+     * 新的会覆盖上一次的
+     */
+    public void onNearbyExplosion(float shakeTime, float radius, float amplitude, Vec3 position) {
         float shakeStrength = RenderConfig.EXPLODE_SCREEN_SHAKE_MULTIPLIER.get().floatValue();
         if (shakeStrength <= 0) return;
 
-        this.shakeTime = message.time();
-        this.shakeRadius = message.radius();
-        this.shakeAmplitude = message.amplitude() * Mth.DEG_TO_RAD * shakeStrength;
-        this.shakePos = message.position();
+        this.shakeTime = shakeTime;
+        this.shakeRadius = radius;
+        this.shakeAmplitude = amplitude * Mth.DEG_TO_RAD * shakeStrength;
+        this.shakePos = position;
         this.shakeType = 2 * (Math.random() - 0.5);
     }
 
@@ -71,12 +66,11 @@ public class ScreenShakeHandler implements IEventHandler {
         float pitch = event.getPitch();
         float roll = event.getRoll();
 
-        // 与 LRTactical 一致：在镜头事件中随 partialTick 线性衰减持续时间
+        // 在镜头事件中随 partialTick 线性衰减持续时间
         this.shakeTime = Mth.lerp(0.05 * event.getPartialTick(), this.shakeTime, 0);
         if (player == null || this.shakeTime <= 0) return;
 
-        float shakeRadiusAmplitude = (float) Mth.clamp(
-                1 - player.position().distanceTo(this.shakePos) / this.shakeRadius, 0, 1);
+        float shakeRadiusAmplitude = (float) Mth.clamp(1 - player.position().distanceTo(this.shakePos) / this.shakeRadius, 0, 1);
         boolean onVehicle = player.getVehicle() != null;
         double f = this.shakeTime * Mth.sin(0.5 * Math.PI * this.shakeTime)
                 * this.shakeAmplitude * shakeRadiusAmplitude * (onVehicle ? 0.1 : 1);

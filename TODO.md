@@ -40,7 +40,7 @@
   - 新增 `IThrowableProjectileImpactRuntime#onHurt`，由基类 `ThrowableProjectileImpactManager` 按数据类型手动分派到 `ExplodeImpactManager`；`trigger_on_explode` 拦截爆炸伤害并把引信缩短为 3 tick
   - 决策：`bounce` 保持 protected 方法，暂不提取到 runtime API；`ForgeThrowableProjectile` / `ForgeModEntities` 保留占位；不采用 `manager_group` 赋值，继续由 manager 按数据类型手动分派到 cloud / explode / stun 子包
 - 投掷物屏幕晃动（`Throwable-screen-shake-impl`）：
-  - `_S2CMessageNearbyExplosion.handle` 接入 `ScreenShakeHandler`，记录 `time` / `radius` / `amplitude` / `position` 与随机方向 `shakeType`；旁观者或 `EXPLODE_SCREEN_SHAKE_MULTIPLIER` 不为正时忽略
+  - `_S2CMessageNearbyExplosion.handle` 接入 `ExplosionScreenShake`，记录 `time` / `radius` / `amplitude` / `position` 与随机方向 `shakeType`；旁观者或 `EXPLODE_SCREEN_SHAKE_MULTIPLIER` 不为正时忽略
   - 注册 `COMPUTE_CAMERA_ANGLES_EVENT`，按 LRTactical 公式衰减 `shakeTime`，按距离线性衰减并乘 `EXPLODE_SCREEN_SHAKE_MULTIPLIER`，载具上衰减为 0.1
 - 投射物文档补全（`Throwable-entity-docs`）：
   - 补齐 `docs/api/core/throwable/projectile/**`、`docs/api/core/entity/**` 投射物 API 文档
