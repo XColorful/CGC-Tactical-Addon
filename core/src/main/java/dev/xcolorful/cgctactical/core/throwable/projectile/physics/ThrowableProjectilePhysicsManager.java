@@ -127,6 +127,9 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         }
         _this.setDeltaMovement(nextMovement);
         _this.setPos(nextPosX, nextPosY, nextPosZ);
+        if (throwableProjectile instanceof ThrowableProjectile projectile) {
+            projectile.applyEffectsFromBlocks();
+        }
 
         tickContext.group.projectileEffectManager().moveEffect(tickContext, iThrowableProjectile, throwableProjectile);
     }
