@@ -39,6 +39,9 @@
   - 弹跳结果写回 `TickContext.deltaMovement` / `endPos`，`physicMove` 按结算后的速度与终点移动；落地爆炸位置按碰撞点插值 80%
   - 新增 `IThrowableProjectileImpactRuntime#onHurt`，由基类 `ThrowableProjectileImpactManager` 按数据类型手动分派到 `ExplodeImpactManager`；`trigger_on_explode` 拦截爆炸伤害并把引信缩短为 3 tick
   - 决策：`bounce` 保持 protected 方法，暂不提取到 runtime API；`ForgeThrowableProjectile` / `ForgeModEntities` 保留占位；不采用 `manager_group` 赋值，继续由 manager 按数据类型手动分派到 cloud / explode / stun 子包
+- 投掷物屏幕晃动（`Throwable-screen-shake-impl`）：
+  - `_S2CMessageNearbyExplosion.handle` 接入 `ExplosionScreenShake`，记录 `time` / `radius` / `amplitude` / `position` 与随机偏移 `shakeOffset`；旁观者或 `EXPLODE_SCREEN_SHAKE_MULTIPLIER` 不为正时忽略
+  - 注册 `COMPUTE_CAMERA_ANGLES_EVENT`，按 LRTactical 公式计算晃动，`shakeTime` 按游戏时间线性衰减（帧率无关），按距离线性衰减并乘 `EXPLODE_SCREEN_SHAKE_MULTIPLIER`，载具上衰减为 0.1
 - 投射物文档补全（`Throwable-entity-docs`）：
   - 补齐 `docs/api/core/throwable/projectile/**`、`docs/api/core/entity/**` 投射物 API 文档
   - 新增投射物框架/管理器架构文档及子管理器占位文档，更新 `docs/architecture/core/Home.md`、`docs/architecture/core/api/api-index.md`、throwable 框架/管理器文档与 `docs/Term Translation.md`；补 projectile 子包 `package-info.java` 文档译名
@@ -52,24 +55,19 @@
 
 ### 投掷物
 
-#### 1. `Throwable-screen-shake-impl` — 投掷物屏幕晃动
-
-- 补 `_S2CMessageNearbyExplosion.handle`（字段与发送已在 #16 `CustomExplosion` 完成）
-- 注册 `COMPUTE_CAMERA_ANGLES_EVENT`，按 LRTactical 公式随距离/时间衰减，乘 `RenderConfig.EXPLODE_SCREEN_SHAKE_MULTIPLIER`；处理旁观者与载具衰减
-
-#### 2. `Throwable-blind-impl` — 致盲白屏
+#### 1. `Throwable-blind-impl` — 致盲白屏
 
 - 依赖 #16 已注册的 `BLIND` 效果
 - **不使用 `GameRendererMixin` 全屏 fill**；复用 CGC 归零圈的纯色渲染：`RENDER_TRANSLUCENT_EVENT` + `ClientRenderRegistry.CustomRenderType.SolidTranslucentColor` / `SolidOpaqueColor`（26.2+ 走 `SUBMIT_CUSTOM_GEOMETRY_EVENT`）
 - 摄像机实体为当前玩家时，在摄像机周围画一个白正方体
 - alpha 随 `BLIND` 剩余时间衰减（>100 tick 不透明，之后线性淡出），`RenderConfig.BLACK_FLASH` 决定白色或黑色
 
-#### 3. `Throwable-deafened-impl` — 致聋音效
+#### 2. `Throwable-deafened-impl` — 致聋音效
 
 - 依赖 #16 已注册的 `DEAFENED` 效果与已完成项 `Throwable-effect-impl` 的 `player_ring` 占位音效
 - 客户端 `SoundHandler`（降低已有声音，放过耳鸣/爆炸等例外）与 `StunRingingSound` 循环耳鸣（复用 `ModSounds.DEAFENED_RING`）
 
-#### 4. `Tactical-pose-skeleton` — 物品姿态接入骨架与 EMF/FA 兼容
+#### 3. `Tactical-pose-skeleton` — 物品姿态接入骨架与 EMF/FA 兼容
 
 - 接入 Forge `IClientItemExtensions#getArmPose`（参照 CGC `GunItemMixin` 及 `GunItemPoseCorrection`），提供默认 `getArmPose`（参照 CGC `GunItem.getArmPose`：主手 `CROSSBOW_HOLD`、副手 `EMPTY`）
 - 1.20.1 `PlayerRenderer#getArmPose`：使用物品时先按 `UseAnim` 匹配，`BOW` → `BOW_AND_ARROW`，**早于** Forge `IClientItemExtensions#getArmPose`；`DRINK` / `EAT` 不在该分支（只用于第一人称 `ItemInHandRenderer` 等），会落到 Forge `getArmPose`
@@ -78,7 +76,7 @@
   - 第一人称手臂的 EMF 动画暂停复用 CGC 现有 `EntityModelFeaturesCompat`，不要重复实现
 - 本 PR 不改三类物品的具体固定 pose 行为
 
-#### 5. `Tactical-pose-impl` — 三类物品第三人称姿势（替代 playerAnimator）
+#### 4. `Tactical-pose-impl` — 三类物品第三人称姿势（替代 playerAnimator）
 
 - 现状：LRTactical 投掷物使用 `UseAnim.BOW`（addon `ThrowableItem` 已有）；消耗品使用 `UseAnim.DRINK`（`Consumable-runtime-impl` 补）；近战无 use 动画
 - 冲突处理：
@@ -134,6 +132,10 @@
 
 - 阻止 toggle 模式在松开使用键时被原版 `releaseUsingItem` 取消（对应 LRTactical `MinecraftMixin`，按跨版本 mixin/compat 规范实现）
 - 依赖第 5 项，单独验证松开使用键路径
+
+### BUG
+
+- 投射物穿过玻璃
 
 ## 明确不做
 
