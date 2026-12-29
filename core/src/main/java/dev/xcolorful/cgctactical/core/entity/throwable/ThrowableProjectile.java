@@ -316,11 +316,19 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     // --------偷渡--------
 
     /**
-     * 偷渡方法 {@link Entity#checkInsideBlocks}
+     * [1.20.1, 1.21.4) 偷渡方法 {@code Entity#checkInsideBlocks}
      */
     @Override
     public void checkInsideBlocks() {
         super.checkInsideBlocks();
+    }
+    /**
+     * [1.21.6, ) 偷渡方法 {@code Entity#applyEffectsFromBlocks}
+     */
+    @ApiStatus.AvailableSince("1.21.4")
+//    @Override
+    public void applyEffectsFromBlocks() {
+//        super.applyEffectsFromBlocks();
     }
     /**
      * 偷渡方法 {@link Projectile#lerpRotation(float, float)}
