@@ -6,6 +6,8 @@
 > _./core/api/entity_
 
 - [ILivingCombatant](/docs/api/core/entity/ILivingCombatant.md)：战斗生物
+- [IThrowableProjectile](/docs/api/core/entity/IThrowableProjectile.md)：投射物
+	- [ThrowableProjectileProperty](/docs/api/core/entity/ThrowableProjectileProperty.md)：投射物属性
 
 ## 物品
 > _./core/api/item_
@@ -45,12 +47,31 @@
 		- [IThrowableProcessManager](/docs/api/core/throwable/process/IThrowableProcessManager.md)：投掷物进程管理器
 - [IThrowableRuntime](/docs/api/core/throwable/IThrowableRuntime.md)：投掷物运行时接口，聚合投掷物子管理器 Runtime 接口
 
+### 投射物
+> _./core/api/throwable/projectile_
+
+- [IThrowableProjectileManager](/docs/api/core/throwable/projectile/IThrowableProjectileManager.md)：投射物管理器（全能易用门面）
+	> - [IThrowableProjectileMainManager](/docs/api/core/throwable/projectile/IThrowableProjectileMainManager.md)：投射物主管理器，提供子管理器及热插拔
+	> - [ThrowableProjectileManagerGroup](/docs/api/core/throwable/projectile/ThrowableProjectileManagerGroup.md)：投射物管理器组
+- [IThrowableProjectileSubManager](/docs/api/core/throwable/projectile/IThrowableProjectileSubManager.md)：投射物子管理器（主/子管理器同构，即`IThrowableProjectileManager`也是`IThrowableProjectileSubManager`）
+	- Effect：投射物效果
+		- [IThrowableProjectileEffectManager](/docs/api/core/throwable/projectile/effect/IThrowableProjectileEffectManager.md)：投射物效果管理器
+	- Impact：投射物作用
+		- [IThrowableProjectileImpactManager](/docs/api/core/throwable/projectile/impact/IThrowableProjectileImpactManager.md)：投射物作用管理器
+	- Physics：投射物物理
+		- [IThrowableProjectilePhysicsManager](/docs/api/core/throwable/projectile/physics/IThrowableProjectilePhysicsManager.md)：投射物物理管理器
+	- Process：投射物进程
+		- [IThrowableProjectileProcessManager](/docs/api/core/throwable/projectile/process/IThrowableProjectileProcessManager.md)：投射物进程管理器
+- [IThrowableProjectileRuntime](/docs/api/core/throwable/projectile/IThrowableProjectileRuntime.md)：投射物运行时接口，聚合投射物子管理器 Runtime 接口
+
 # English
 
 ## Entity
 > _./core/api/entity_
 
 - [ILivingCombatant](/docs/api/core/entity/ILivingCombatant.md): Living combatant
+- [IThrowableProjectile](/docs/api/core/entity/IThrowableProjectile.md): Throwable projectile
+	- [ThrowableProjectileProperty](/docs/api/core/entity/ThrowableProjectileProperty.md): Throwable projectile property
 
 ## Item
 > _./core/api/item_
@@ -89,3 +110,20 @@
 	- Process:
 		- [IThrowableProcessManager](/docs/api/core/throwable/process/IThrowableProcessManager.md): Throwable process manager
 - [IThrowableRuntime](/docs/api/core/throwable/IThrowableRuntime.md): Throwable runtime interface, aggregating Throwable sub-manager Runtime interfaces
+
+### Throwable Projectile
+> _./core/api/throwable/projectile_
+
+- [IThrowableProjectileManager](/docs/api/core/throwable/projectile/IThrowableProjectileManager.md): Throwable projectile manager (almighty easy-to-use facade)
+	> - [IThrowableProjectileMainManager](/docs/api/core/throwable/projectile/IThrowableProjectileMainManager.md): Throwable projectile main manager, provides sub-managers and hot-swapping
+	> - [ThrowableProjectileManagerGroup](/docs/api/core/throwable/projectile/ThrowableProjectileManagerGroup.md): Throwable projectile manager group
+- [IThrowableProjectileSubManager](/docs/api/core/throwable/projectile/IThrowableProjectileSubManager.md): Throwable projectile sub-manager (isomorphic to main/sub manager, i.e., `IThrowableProjectileManager` is also `IThrowableProjectileSubManager`)
+	- Effect:
+		- [IThrowableProjectileEffectManager](/docs/api/core/throwable/projectile/effect/IThrowableProjectileEffectManager.md): Throwable projectile effect manager
+	- Impact:
+		- [IThrowableProjectileImpactManager](/docs/api/core/throwable/projectile/impact/IThrowableProjectileImpactManager.md): Throwable projectile impact manager
+	- Physics:
+		- [IThrowableProjectilePhysicsManager](/docs/api/core/throwable/projectile/physics/IThrowableProjectilePhysicsManager.md): Throwable projectile physics manager
+	- Process:
+		- [IThrowableProjectileProcessManager](/docs/api/core/throwable/projectile/process/IThrowableProjectileProcessManager.md): Throwable projectile process manager
+- [IThrowableProjectileRuntime](/docs/api/core/throwable/projectile/IThrowableProjectileRuntime.md): Throwable projectile runtime interface, aggregating Throwable projectile sub-manager Runtime interfaces
