@@ -2,6 +2,7 @@ package dev.xcolorful.cgctactical.client.renderer.victim;
 
 import dev.xcolorful.cgctactical.client.config.RenderConfig;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.cgctactical.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.client.api.event.IComputeCameraAnglesEvent;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.api.event.EventType;
@@ -45,6 +46,7 @@ public class ExplosionScreenShake implements IEventHandler {
 
     /**
      * 新的会覆盖上一次的
+     * TODO 随机偏移改到服务端，加参数（目前为 ±0.85 ±0.15）
      */
     public void onNearbyExplosion(float shakeTime, float radius, float amplitude, Vec3 position) {
         float shakeStrength = RenderConfig.EXPLODE_SCREEN_SHAKE_MULTIPLIER.get().floatValue();
@@ -58,7 +60,9 @@ public class ExplosionScreenShake implements IEventHandler {
         this.shakeRadius = radius;
         this.shakeAmplitude = amplitude * Mth.DEG_TO_RAD * shakeStrength;
         this.shakePos = position;
-        this.shakeOffset = 2 * (Math.random() - 0.5);
+        if (PlannedRefactor.EXPLOSION_SHAKE_OFFSET) {}
+        double random = Math.random();
+        this.shakeOffset = random < 0.5 ? -Mth.lerp(random * 2, 0.7, 1.0) : Mth.lerp((random - 0.5) * 2, 0.7, 1.0);
     }
 
     private void onComputeCameraAngles(IComputeCameraAnglesEvent event) {
