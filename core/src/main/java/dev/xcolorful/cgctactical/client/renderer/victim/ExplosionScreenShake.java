@@ -1,7 +1,6 @@
 package dev.xcolorful.cgctactical.client.renderer.victim;
 
 import dev.xcolorful.cgctactical.client.config.RenderConfig;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.developer.PlannedRefactor;
 import dev.xcolorful.customgun.client.api.event.IComputeCameraAnglesEvent;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-@PureAiGenerated
 public class ExplosionScreenShake implements IEventHandler {
     private static class ScreenShakeHandlerHolder {
         private static final ExplosionScreenShake INSTANCE = new ExplosionScreenShake();
@@ -31,9 +29,10 @@ public class ExplosionScreenShake implements IEventHandler {
 
     @Override
     public void handleEvent(EventType eventType, IEvent event) {
-        switch (eventType) {
-            case COMPUTE_CAMERA_ANGLES_EVENT -> onComputeCameraAngles((IComputeCameraAnglesEvent) event);
-            default -> onReceiveWrongEvent(eventType);
+        if (eventType == EventType.COMPUTE_CAMERA_ANGLES_EVENT) {
+            onComputeCameraAngles((IComputeCameraAnglesEvent) event);
+        } else {
+            onReceiveWrongEvent(eventType);
         }
     }
 
