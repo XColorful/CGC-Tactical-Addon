@@ -15,7 +15,12 @@ public class ModEntities {
 
     public static final IRegistryObject<EntityType<ThrowableProjectile>> THROWABLE_PROJECTILE = ENTITY_TYPES.register(CustomEntityType.THROWABLE_PROJECTILE.getRegistryLocation().getPath(), () -> EntityType.Builder
             .<ThrowableProjectile>of(ThrowableProjectile::new, MobCategory.MISC)
-                    .sized(0.25f, 0.25f)
+                    /*
+                    1格是 0.0625 * 16 = 1
+                    半砖是 0.0625 * 16 * 0.5 = 0.5
+                    0.125更好扔进半砖高的缝隙
+                     */
+                    .sized(0.125f, 0.125f)
                     .noSummon()
                     .noSave()
                     /*

@@ -1,8 +1,6 @@
 package dev.xcolorful.cgctactical.core.entity.throwable;
 
 import dev.xcolorful.cgctactical.CgcTactical;
-import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
-import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.entity.throwable.ThrowableProjectileDataAccessor;
 import dev.xcolorful.cgctactical.core.api.resource.ResourceApi;
@@ -317,6 +315,13 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
 
     // --------偷渡--------
 
+    /**
+     * 偷渡方法 {@link Entity#checkInsideBlocks}
+     */
+    @Override
+    public void checkInsideBlocks() {
+        super.checkInsideBlocks();
+    }
     /**
      * 偷渡方法 {@link Projectile#lerpRotation(float, float)}
      */

@@ -96,12 +96,6 @@
 - 覆盖三类物品（含已完成近战）；`_AssetsDisplay.thirdPersonAnimation` 的 `Object` TODO 占位不再扩展
 - 不包含 LRTactical `compat/player_animator`（`ThirdPersonAnimationConfig`、动画层、`IdleAnimationHandler`、`MeleeAnimationListener` 等）
 
-### BUG
-
-- 火扔出去的时候卡顿一次？
-  - ↑只是刚进存档大规模加载区块的卡顿
-- 手雷小抽搐，疑似需要客户端没参与物理tick
-
 ### 消耗品
 
 #### 1. `Consumable-skeleton` — 消耗品管理器框架

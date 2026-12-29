@@ -1,12 +1,12 @@
 package dev.xcolorful.cgctactical.core.throwable.projectile.impact;
 
 import dev.xcolorful.cgctactical.CgcTactical;
+import dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgctactical.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.impact.IThrowableProjectileImpactManager;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.physics.IThrowableProjectilePhysicsRuntime;
 import dev.xcolorful.cgctactical.core.api.throwable.projectile.process.IThrowableProjectileProcessRuntime;
-import dev.xcolorful.cgctactical.core.developer.PlannedRefactor;
 import dev.xcolorful.cgctactical.core.init.registry.ModSounds;
 import dev.xcolorful.cgctactical.core.resource.data.data.ThrowableData;
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
@@ -14,13 +14,15 @@ import dev.xcolorful.cgctactical.core.throwable.projectile.impact.cloud.CloudImp
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.explode.ExplodeImpactManager;
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.stun.StunImpactManager;
 import dev.xcolorful.customgun.core.util.EntityUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
+@NeedHumanReview(comments = "这类先就这样晾着，代码不好读")
 @PureAiGenerated(comments = "bounce提取到rumtime api、作为ThrowableProjectileImpactManager protected方法，待定")
 public class ThrowableProjectileImpactManager implements IThrowableProjectileImpactManager {
     public static final ThrowableProjectileImpactManager INSTANCE = new ThrowableProjectileImpactManager();
@@ -55,26 +58,25 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         }
     }
 
-    @dev.xcolorful.cgctactical.core.api.annotation.NeedHumanReview(comments = "有个意义不明的lerp待处理")
     @Override
     public void impactTick(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
-        if (tickContext.logicalSide.isClient()) return;
-        // ----仅逻辑服务端执行----
-
         // Entity impact
         List<IThrowableProjectilePhysicsRuntime.EntityHitResult> entityHitResults = tickContext.entityHitResults;
+        if (tickContext.logicalSide.isServer()) {
+        // ----仅逻辑服务端执行----
         if (entityHitResults != null && !entityHitResults.isEmpty()) {
+            @Nullable Entity owner = throwableProjectile instanceof Projectile projectile ? projectile.getOwner() : null;
             for (IThrowableProjectilePhysicsRuntime.EntityHitResult entityHitResult : entityHitResults) {
                 Entity entity = entityHitResult.entity();
-                if (entity instanceof LivingEntity livingEntity
-                        && throwableProjectile.getDeltaMovement().length() > 0.1) {
-                    EntityUtils.hurt(livingEntity,
-                            throwableProjectile.damageSources().thrown(throwableProjectile,
-                                    throwableProjectile instanceof Projectile projectile ? projectile.getOwner() : null),
+                if (entity == owner || entity == throwableProjectile.getVehicle()) continue;
+                if (throwableProjectile.getDeltaMovement().length() > 0.1) {
+                    EntityUtils.hurt(entity,
+                            throwableProjectile.damageSources().thrown(throwableProjectile, owner),
                             iThrowableProjectile.getHitDamage(throwableProjectile));
                 }
             }
+        }
         }
 
         // Block impact
@@ -89,13 +91,11 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             if (!iThrowableProjectile.getShouldBounce(throwableProjectile) || brokeOnGround) {
                 // 落地 -> 触发具体效果
                 throwableProjectile.setDeltaMovement(Vec3.ZERO);
-                Vec3 brokePosition; {
-                    brokePosition = throwableProjectile.position()
-                            .lerp(blockHitResult.getLocation(), 0.8D); // TODO 这lerp是何意味？z-fighting？
+                if (tickContext.logicalSide.isServer()) {
+                    throwableProjectile.setPos(blockHitResult.getLocation());
+                    this.releaseImpact(iThrowableProjectile, throwableProjectile);
+                    iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
                 }
-                throwableProjectile.setPos(brokePosition);
-                this.releaseImpact(iThrowableProjectile, throwableProjectile);
-                iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
                 throwableProjectile.discard();
                 return;
             }
@@ -140,35 +140,34 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
                           Entity throwableProjectile, BlockHitResult blockHitResult,
                           IThrowableProjectile iThrowableProjectile) {
         Direction direction = blockHitResult.getDirection();
+        Vec3 hit = blockHitResult.getLocation();
         Vec3 originalMovement = tickContext.deltaMovement;
         Vec3 reflected = bounceVector(direction, originalMovement, iThrowableProjectile, throwableProjectile);
-        tickContext.deltaMovement = reflected;
-        throwableProjectile.setDeltaMovement(reflected);
-
-        if (PlannedRefactor.TRUE_THROWABLE_BOUNCE) {}
-        // 先向碰撞点推进 80%，剩余位移按反弹方向结算
-        // TODO ↑那这不是不准吗？
-        Vec3 start = tickContext.startPos;
-        Vec3 hit = blockHitResult.getLocation();
-        if (direction == Direction.UP && start.y() - hit.y() < 0.01D) {
-            hit = new Vec3(hit.x(), start.y(), hit.z());
-        }
-        Vec3 bouncedStart = start.lerp(hit, 0.8D);
-        Vec3 restMovement = start.add(originalMovement).subtract(bouncedStart);
+        Vec3 restMovement = tickContext.startPos.add(originalMovement).subtract(hit);
         Vec3 reflectedRest = bounceVector(direction, restMovement, iThrowableProjectile, throwableProjectile);
-        tickContext.endPos = bouncedStart.add(reflectedRest);
 
-        double speed = originalMovement.length();
+        tickContext.deltaMovement = reflected;
+        tickContext.endPos = hit.add(reflectedRest);
+
+        if (tickContext.logicalSide.isServer()) {
+        // ----仅逻辑服务端执行----
+        Level level = throwableProjectile.level();
+        BlockPos resultPos = blockHitResult.getBlockPos();
+        BlockState state = level.getBlockState(resultPos);
+        double speed = throwableProjectile.getDeltaMovement().length();
         if (speed > 0.1) {
-            Level level = throwableProjectile.level();
+            SoundEvent event = state.getSoundType().getStepSound();
             Vec3 hitPos = blockHitResult.getLocation();
 
             // TODO 未来可能要统一提取play sound方式
             level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
-                    level.getBlockState(blockHitResult.getBlockPos()).getSoundType().getStepSound(),
-                    SoundSource.AMBIENT, 2.0F, 1.0F);
+                    event, SoundSource.AMBIENT, 2.0F, 1.0F);
             level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
                     ModSounds.GRENADE_BOUNCE.get(), SoundSource.AMBIENT, 2.0F, 1.0F);
+        }
+        if (throwableProjectile instanceof Projectile projectile) {
+            state.onProjectileHit(level, state, blockHitResult, projectile);
+        }
         }
     }
 

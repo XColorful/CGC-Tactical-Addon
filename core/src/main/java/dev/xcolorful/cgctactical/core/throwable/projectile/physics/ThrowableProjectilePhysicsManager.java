@@ -46,9 +46,6 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         tickContext.deltaMovement = throwableProjectile.getDeltaMovement();
         tickContext.endPos = tickContext.startPos.add(tickContext.deltaMovement);
 
-        if (tickContext.logicalSide.isClient()) return;
-        // ----仅逻辑服务端执行----
-
         // ----Block射线检测----
 
         ClipContext context = new ClipContext(tickContext.startPos, tickContext.endPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, throwableProjectile);
@@ -68,6 +65,7 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
         // ----Entity射线检测----
 
         Entity owner = throwableProjectile instanceof Projectile projectile ? projectile.getOwner() : null;
+        Entity vehicle = throwableProjectile.getVehicle();
         tickContext.entityHitResults = RayTraceUtils.EntityTrace.rayTraceEntities(
                 throwableProjectile,
                 owner,
@@ -78,7 +76,8 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
                         && entity.isAlive()
                         && entity.isPickable()
                         && !entity.isSpectator()
-                        && !entity.equals(owner),
+                        && !entity.equals(owner)
+                        && !entity.equals(vehicle),
                 (entity, hitPos) -> new IThrowableProjectilePhysicsRuntime.EntityHitResult(entity, hitPos)
         );
     }
@@ -86,6 +85,9 @@ public class ThrowableProjectilePhysicsManager implements IThrowableProjectilePh
     @Override
     public void physicMove(IThrowableProjectileProcessRuntime.TickContext tickContext,
                            IThrowableProjectile iThrowableProjectile, Entity throwableProjectile) {
+        if (throwableProjectile instanceof ThrowableProjectile projectile) {
+            projectile.checkInsideBlocks();
+        }
         Vec3 thisTickMovement = tickContext.deltaMovement;
 
         Entity _this = throwableProjectile;
