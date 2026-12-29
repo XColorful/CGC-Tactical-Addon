@@ -9,6 +9,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+/*
+文档译名：投射物 (XiaoColorful译); 否决译名：投掷物实体
+ */
 public interface IThrowableProjectile extends IThrowableProjectileRuntime,
         IThrowableProjectileDataAccess {
 
