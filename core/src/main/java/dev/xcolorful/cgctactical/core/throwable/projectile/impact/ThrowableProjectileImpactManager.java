@@ -74,8 +74,8 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
                         EntityUtils.hurt(entity,
                                 throwableProjectile.damageSources().thrown(throwableProjectile, owner),
                                 iThrowableProjectile.getHitDamage(throwableProjectile));
+                    }
                 }
-            }
             }
         }
 
