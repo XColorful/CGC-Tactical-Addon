@@ -135,6 +135,10 @@
 - 阻止 toggle 模式在松开使用键时被原版 `releaseUsingItem` 取消（对应 LRTactical `MinecraftMixin`，按跨版本 mixin/compat 规范实现）
 - 依赖第 5 项，单独验证松开使用键路径
 
+### BUG
+
+- 投射物穿过玻璃
+
 ## 明确不做
 
 - C4（含 `DetonatorItem`、`StickyGrenadeEntity`、`remote_detonation`）与闪光盾（`FlashShieldItem` 及相关逻辑）
