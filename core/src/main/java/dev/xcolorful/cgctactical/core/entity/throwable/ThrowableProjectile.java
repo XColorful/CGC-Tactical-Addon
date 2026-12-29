@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -103,15 +104,15 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     }
 
     @Override
-    public boolean hurt(
-//            ServerLevel serverLevel, // [1.21.4, )
+    public boolean hurtServer(
+            @NotNull ServerLevel serverLevel, // [1.21.4, )
             @NotNull DamageSource damageSource,
             float amount) {
         if (this.onVanillaHurt(this, this, damageSource, amount)) {
             return true;
         }
 
-        return super.hurt(damageSource, amount);
+        return super.hurtServer(serverLevel, damageSource, amount);
     }
 
     /**
@@ -321,17 +322,17 @@ public class ThrowableProjectile extends Projectile implements IThrowableProject
     /**
      * [1.20.1, 1.21.4) 偷渡方法 {@code Entity#checkInsideBlocks}
      */
-    @Override
+//    @Override
     public void checkInsideBlocks() {
-        super.checkInsideBlocks();
+//        super.checkInsideBlocks();
     }
     /**
      * [1.21.6, ) 偷渡方法 {@code Entity#applyEffectsFromBlocks}
      */
     @ApiStatus.AvailableSince("1.21.4")
-//    @Override
+    @Override
     public void applyEffectsFromBlocks() {
-//        super.applyEffectsFromBlocks();
+        super.applyEffectsFromBlocks();
     }
     /**
      * 偷渡方法 {@link Projectile#lerpRotation(float, float)}
