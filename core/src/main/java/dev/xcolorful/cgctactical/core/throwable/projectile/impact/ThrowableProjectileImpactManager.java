@@ -64,19 +64,19 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         // Entity impact
         List<IThrowableProjectilePhysicsRuntime.EntityHitResult> entityHitResults = tickContext.entityHitResults;
         if (tickContext.logicalSide.isServer()) {
-        // ----仅逻辑服务端执行----
-        if (entityHitResults != null && !entityHitResults.isEmpty()) {
-            @Nullable Entity owner = throwableProjectile instanceof Projectile projectile ? projectile.getOwner() : null;
-            for (IThrowableProjectilePhysicsRuntime.EntityHitResult entityHitResult : entityHitResults) {
-                Entity entity = entityHitResult.entity();
-                if (entity == owner || entity == throwableProjectile.getVehicle()) continue;
-                if (throwableProjectile.getDeltaMovement().length() > 0.1) {
-                    EntityUtils.hurt(entity,
-                            throwableProjectile.damageSources().thrown(throwableProjectile, owner),
-                            iThrowableProjectile.getHitDamage(throwableProjectile));
+            // ----仅逻辑服务端执行----
+            if (entityHitResults != null && !entityHitResults.isEmpty()) {
+                @Nullable Entity owner = throwableProjectile instanceof Projectile projectile ? projectile.getOwner() : null;
+                for (IThrowableProjectilePhysicsRuntime.EntityHitResult entityHitResult : entityHitResults) {
+                    Entity entity = entityHitResult.entity();
+                    if (entity == owner || entity == throwableProjectile.getVehicle()) continue;
+                    if (throwableProjectile.getDeltaMovement().length() > 0.1) {
+                        EntityUtils.hurt(entity,
+                                throwableProjectile.damageSources().thrown(throwableProjectile, owner),
+                                iThrowableProjectile.getHitDamage(throwableProjectile));
                 }
             }
-        }
+            }
         }
 
         // Block impact
@@ -150,24 +150,24 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
         tickContext.endPos = hit.add(reflectedRest);
 
         if (tickContext.logicalSide.isServer()) {
-        // ----仅逻辑服务端执行----
-        Level level = throwableProjectile.level();
-        BlockPos resultPos = blockHitResult.getBlockPos();
-        BlockState state = level.getBlockState(resultPos);
-        double speed = throwableProjectile.getDeltaMovement().length();
-        if (speed > 0.1) {
-            SoundEvent event = state.getSoundType().getStepSound();
-            Vec3 hitPos = blockHitResult.getLocation();
+            // ----仅逻辑服务端执行----
+            Level level = throwableProjectile.level();
+            BlockPos resultPos = blockHitResult.getBlockPos();
+            BlockState state = level.getBlockState(resultPos);
+            double speed = throwableProjectile.getDeltaMovement().length();
+            if (speed > 0.1) {
+                SoundEvent event = state.getSoundType().getStepSound();
+                Vec3 hitPos = blockHitResult.getLocation();
 
-            // TODO 未来可能要统一提取play sound方式
-            level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
-                    event, SoundSource.AMBIENT, 2.0F, 1.0F);
-            level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
-                    ModSounds.GRENADE_BOUNCE.get(), SoundSource.AMBIENT, 2.0F, 1.0F);
-        }
-        if (throwableProjectile instanceof Projectile projectile) {
-            state.onProjectileHit(level, state, blockHitResult, projectile);
-        }
+                // TODO 未来可能要统一提取play sound方式
+                level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
+                        event, SoundSource.AMBIENT, 2.0F, 1.0F);
+                level.playSound(null, hitPos.x, hitPos.y, hitPos.z,
+                        ModSounds.GRENADE_BOUNCE.get(), SoundSource.AMBIENT, 2.0F, 1.0F);
+            }
+            if (throwableProjectile instanceof Projectile projectile) {
+                state.onProjectileHit(level, state, blockHitResult, projectile);
+            }
         }
     }
 
