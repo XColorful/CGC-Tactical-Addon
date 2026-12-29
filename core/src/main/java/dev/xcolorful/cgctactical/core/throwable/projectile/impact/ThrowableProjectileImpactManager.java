@@ -159,9 +159,9 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
             if (speed > 0.1) {
                 var event =
                         // [1.20.1, 26.4)
-                        state.getSoundType().getStepSound();
+//                        state.getSoundType().getStepSound();
                         // [26.4, )
-//                        state.getSounds(level, resultPos, null).stepSound().orElse(null);
+                        state.getSounds(level, resultPos, null).stepSound().orElse(null);
                 Vec3 hitPos = blockHitResult.getLocation();
 
                 // TODO 未来可能要统一提取play sound方式
