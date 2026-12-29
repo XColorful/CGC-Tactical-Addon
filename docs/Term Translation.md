@@ -13,6 +13,12 @@
  * {@link dev.xcolorful.cgctactical.client.api.entity.ILocalCombatant}
  */
 ```
+- Throwable Projectile：投射物
+```java
+/**
+ * {@link dev.xcolorful.cgctactical.core.api.entity.IThrowableProjectile}
+ */
+```
 
 ### Melee
 
@@ -46,12 +52,36 @@
 - Throwable Impact：投掷物作用
 ```java
 /**
- * @see dev.xcolorful.cgctactical.core.api.melee.attack
+ * @see dev.xcolorful.cgctactical.core.api.throwable.impact
  */
 ```
 - Throwable Process：投掷物进程
 ```java
 /**
- * @see dev.xcolorful.cgctactical.core.api.melee.physics
+ * @see dev.xcolorful.cgctactical.core.api.throwable.process
+ */
+```
+- Throwable Projectile Effect：投射物效果
+```java
+/**
+ * @see dev.xcolorful.cgctactical.core.api.throwable.projectile.effect
+ */
+```
+- Throwable Projectile Impact：投射物作用
+```java
+/**
+ * @see dev.xcolorful.cgctactical.core.api.throwable.projectile.impact
+ */
+```
+- Throwable Projectile Physics：投射物物理
+```java
+/**
+ * @see dev.xcolorful.cgctactical.core.api.throwable.projectile.physics
+ */
+```
+- Throwable Projectile Process：投射物进程
+```java
+/**
+ * @see dev.xcolorful.cgctactical.core.api.throwable.projectile.process
  */
 ```
