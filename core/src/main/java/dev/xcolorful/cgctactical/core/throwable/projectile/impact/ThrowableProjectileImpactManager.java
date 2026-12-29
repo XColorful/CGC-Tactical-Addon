@@ -92,6 +92,7 @@ public class ThrowableProjectileImpactManager implements IThrowableProjectileImp
                 // 落地 -> 触发具体效果
                 throwableProjectile.setDeltaMovement(Vec3.ZERO);
                 if (tickContext.logicalSide.isServer()) {
+                    // ----仅逻辑服务端执行----
                     throwableProjectile.setPos(blockHitResult.getLocation());
                     this.releaseImpact(iThrowableProjectile, throwableProjectile);
                     iThrowableProjectile.impactEffect(tickContext, iThrowableProjectile, throwableProjectile);
