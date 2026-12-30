@@ -46,6 +46,13 @@
   - 补齐 `docs/api/core/throwable/projectile/**`、`docs/api/core/entity/**` 投射物 API 文档
   - 新增投射物框架/管理器架构文档及子管理器占位文档，更新 `docs/architecture/core/Home.md`、`docs/architecture/core/api/api-index.md`、throwable 框架/管理器文档与 `docs/Term Translation.md`；补 projectile 子包 `package-info.java` 文档译名
   - wiki 数据字段与当前 ResourcePojo 一致，无需更新
+- 致盲白屏（#21 `Throwable-blind-impl`）：
+  - 不使用 `GameRendererMixin`；世界内复用归零圈纯色渲染：`RENDER_TRANSLUCENT_EVENT` + `ClientRenderRegistry.CustomRenderType.SolidTranslucentColor` / `SolidOpaqueColor`（26.2+ 走 `SUBMIT_CUSTOM_GEOMETRY_EVENT` + `SubmitNodeCollector.submitCustomGeometry`）
+  - 在摄像机位置（`event.getCamera_getPosition()`）用 `ClientRenderUtils.createCenterOffsetMatrix` + `Shape3D.drawFilledCuboid` 画正方体，第一/第三人称均覆盖全屏；绕 Y 轴按 `-cameraYaw` 旋转使水平正前方与正方体面垂直（同 `ZoneRenderer` 写法），边长 `FLASH_CUBE_DIMENSION`，颜色由 `RenderConfig.BLACK_FLASH` 决定白/黑
+  - 屏幕皮肤走 `RENDER_GUI_EVENT` 绘制 `CustomTexture.FLASH` 占位贴图（按窗口等比缩放），处理内用 `ClientGuiUtils.isGuiHidden` 在 F1 时隐藏；Forge 1.20.1–1.20.4 在 F1 下不派发 GUI 事件与该预期一致，无需补 Mixin
+  - alpha 随 `BLIND` 剩余时长衰减：大于 `BLIND_FADE_DURATION`（5 秒）不透明，之后三次平滑（Smoothstep）淡出；无限时长（`isInfiniteDuration()`，`getDuration()` 为 -1）返回 `Integer.MAX_VALUE` 保持不透明
+  - 效果来源固定为本地玩家 `mc.player`（客户端只同步本地玩家效果，旁观附身时相机实体取不到被附身者效果）
+  - 遗留：屏幕皮肤仍为占位贴图 `flash.png`；淡出时长硬编码 5 秒（代码中 TODO 待改为 attribute）；旁观附身被致盲玩家不显示白屏（原版不向旁观者同步其效果，如需支持需服务端同步）
 
 ## 等待 CGC 前置（未列入当前 PR 顺序）
 
@@ -55,19 +62,12 @@
 
 ### 投掷物
 
-#### 1. `Throwable-blind-impl` — 致盲白屏
-
-- 依赖 #16 已注册的 `BLIND` 效果
-- **不使用 `GameRendererMixin` 全屏 fill**；复用 CGC 归零圈的纯色渲染：`RENDER_TRANSLUCENT_EVENT` + `ClientRenderRegistry.CustomRenderType.SolidTranslucentColor` / `SolidOpaqueColor`（26.2+ 走 `SUBMIT_CUSTOM_GEOMETRY_EVENT`）
-- 摄像机实体为当前玩家时，在摄像机周围画一个白正方体
-- alpha 随 `BLIND` 剩余时间衰减（>100 tick 不透明，之后线性淡出），`RenderConfig.BLACK_FLASH` 决定白色或黑色
-
-#### 2. `Throwable-deafened-impl` — 致聋音效
+#### 1. `Throwable-deafened-impl` — 致聋音效
 
 - 依赖 #16 已注册的 `DEAFENED` 效果与已完成项 `Throwable-effect-impl` 的 `player_ring` 占位音效
 - 客户端 `SoundHandler`（降低已有声音，放过耳鸣/爆炸等例外）与 `StunRingingSound` 循环耳鸣（复用 `ModSounds.DEAFENED_RING`）
 
-#### 3. `Tactical-pose-skeleton` — 物品姿态接入骨架与 EMF/FA 兼容
+#### 2. `Tactical-pose-skeleton` — 物品姿态接入骨架与 EMF/FA 兼容
 
 - 接入 Forge `IClientItemExtensions#getArmPose`（参照 CGC `GunItemMixin` 及 `GunItemPoseCorrection`），提供默认 `getArmPose`（参照 CGC `GunItem.getArmPose`：主手 `CROSSBOW_HOLD`、副手 `EMPTY`）
 - 1.20.1 `PlayerRenderer#getArmPose`：使用物品时先按 `UseAnim` 匹配，`BOW` → `BOW_AND_ARROW`，**早于** Forge `IClientItemExtensions#getArmPose`；`DRINK` / `EAT` 不在该分支（只用于第一人称 `ItemInHandRenderer` 等），会落到 Forge `getArmPose`
@@ -76,7 +76,7 @@
   - 第一人称手臂的 EMF 动画暂停复用 CGC 现有 `EntityModelFeaturesCompat`，不要重复实现
 - 本 PR 不改三类物品的具体固定 pose 行为
 
-#### 4. `Tactical-pose-impl` — 三类物品第三人称姿势（替代 playerAnimator）
+#### 3. `Tactical-pose-impl` — 三类物品第三人称姿势（替代 playerAnimator）
 
 - 现状：LRTactical 投掷物使用 `UseAnim.BOW`（addon `ThrowableItem` 已有）；消耗品使用 `UseAnim.DRINK`（`Consumable-runtime-impl` 补）；近战无 use 动画
 - 冲突处理：
