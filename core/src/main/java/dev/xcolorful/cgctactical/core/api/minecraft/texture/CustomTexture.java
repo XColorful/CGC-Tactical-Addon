@@ -2,7 +2,7 @@ package dev.xcolorful.cgctactical.core.api.minecraft.texture;
 
 import dev.xcolorful.cgctactical.CgcTactical;
 import dev.xcolorful.customgun.CustomGun;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public enum CustomTexture {
@@ -11,7 +11,7 @@ public enum CustomTexture {
             640, 360),
     ;
 
-    public final ResourceLocation location;
+    public final Identifier location;
     public final int width;
     public final int height;
     CustomTexture(String location, int width, int height) {
@@ -20,7 +20,7 @@ public enum CustomTexture {
         this.height = height;
     }
 
-    public @NotNull ResourceLocation getLocation() {
+    public @NotNull Identifier getLocation() {
         return this.location;
     }
     public int getWidth() {
