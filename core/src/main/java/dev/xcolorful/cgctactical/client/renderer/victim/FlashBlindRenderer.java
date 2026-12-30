@@ -19,10 +19,9 @@ import dev.xcolorful.customgun.core.api.minecraft.Color64;
 import dev.xcolorful.customgun.core.util.ColorUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -77,15 +76,15 @@ public class FlashBlindRenderer  implements IEventHandler {
     }
 
     /**
-     * @return 当前摄像机实体的 {@link ModEffects#BLIND} 剩余效果时长
+     * @return 本地玩家的 {@link ModEffects#BLIND} 剩余效果时长；无限时长返回 {@link Integer#MAX_VALUE}
      */
     public static int getBlindDuration(Minecraft mc) {
-        @Nullable Entity cameraEntity = mc.getCameraEntity();
-        if (cameraEntity == null) cameraEntity = mc.player;
-        if (!(cameraEntity instanceof LivingEntity victimEntity)) return 0;
+        // 客户端只同步本地玩家的效果，旁观附身时相机实体的效果取不到
+        @Nullable LocalPlayer localPlayer = mc.player;
+        if (localPlayer == null) return 0;
 
         @Nullable MobEffectInstance blindEffect =
-                victimEntity.getEffect(ModEffects.BLIND.get());
+                localPlayer.getEffect(ModEffects.BLIND.get());
         if (blindEffect == null) return 0;
 
         return blindEffect.getDuration();
