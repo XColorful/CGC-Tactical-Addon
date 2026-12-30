@@ -1,21 +1,29 @@
 package dev.xcolorful.cgctactical.client.renderer.victim;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import dev.xcolorful.cgctactical.client.config.RenderConfig;
 import dev.xcolorful.cgctactical.core.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.cgctactical.core.init.registry.ModEffects;
 import dev.xcolorful.customgun.client.api.event.IRenderGuiEvent;
 import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
 import dev.xcolorful.customgun.client.api.event.ISubmitCustomGeometryEvent;
 import dev.xcolorful.customgun.client.init.registry.ClientRenderRegistry;
+import dev.xcolorful.customgun.client.renderer.level.Shape3D;
 import dev.xcolorful.customgun.client.util.ClientGuiUtils;
+import dev.xcolorful.customgun.client.util.ClientRenderUtils;
 import dev.xcolorful.customgun.core.api.event.EventType;
 import dev.xcolorful.customgun.core.api.event.IEvent;
 import dev.xcolorful.customgun.core.api.event.IEventHandler;
+import dev.xcolorful.customgun.core.api.minecraft.Color64;
+import dev.xcolorful.customgun.core.util.ColorUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
@@ -72,7 +80,9 @@ public class FlashBlindRenderer  implements IEventHandler {
      * @return 当前摄像机实体的 {@link ModEffects#BLIND} 剩余效果时长
      */
     public static int getBlindDuration(Minecraft mc) {
-        if (!(mc.getCameraEntity() instanceof LivingEntity victimEntity)) return 0;
+        @Nullable Entity cameraEntity = mc.getCameraEntity();
+        if (cameraEntity == null) cameraEntity = mc.player;
+        if (!(cameraEntity instanceof LivingEntity victimEntity)) return 0;
 
         @Nullable MobEffectInstance blindEffect =
                 victimEntity.getEffect(ModEffects.BLIND.get());
@@ -101,6 +111,18 @@ public class FlashBlindRenderer  implements IEventHandler {
     }
 
     /**
+     * @return 闪光颜色，不含alpha通道
+     */
+    public static int getFlashBlindColor() {
+        // mixin注入点
+        Color64 color = RenderConfig.BLACK_FLASH.get() ? Color64._000000 : Color64._FFFFFF;
+        return color.getRGB();
+    }
+    /**
+     * 包围摄像机的正方体半边长，第一/第三人称都以相机为中心
+     */
+    public static final float FLASH_CUBE_DIMENSION = 0.2F;
+    /**
      * 渲染闪光效果
      */
     private void renderFlashBlind(IRenderLevelStageEvent event) { // [26.2, ) ISubmitCustomGeometryEvent event
@@ -108,9 +130,17 @@ public class FlashBlindRenderer  implements IEventHandler {
         int blindDuration = getBlindDuration(mc);
         if (blindDuration <= 0) return;
 
+        Vec3 cameraPos = event.getCamera_getPosition();
         float partialTick = event.getPartialTick();
-        float a = getBlindTransparency(blindDuration, partialTick);
 
+        int rgb = getFlashBlindColor();
+        float r = ColorUtils.ARGB32.toRed(rgb) / 255.0F;
+        float g = ColorUtils.ARGB32.toGreen(rgb) / 255.0F;
+        float b = ColorUtils.ARGB32.toBlue(rgb) / 255.0F;
+        float a = getBlindTransparency(blindDuration, partialTick);
+        double dimX = FLASH_CUBE_DIMENSION;
+        double dimY = FLASH_CUBE_DIMENSION;
+        double dimZ = FLASH_CUBE_DIMENSION;
 
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
         VertexConsumer currentConsumer = bufferSource.getBuffer(
@@ -121,6 +151,16 @@ public class FlashBlindRenderer  implements IEventHandler {
 
             // 对光影没用，对原版云有用
             consumer = currentConsumer;
+            currentZoneMatrix = ClientRenderUtils.createCenterOffsetMatrix(event, cameraPos.x(), cameraPos.y(), cameraPos.z(), cameraPos);
+
+            // 正角度为顺时针旋转区域
+            currentZoneMatrix.rotate(Axis.YP.rotationDegrees(
+                    // 负号把正方体正前方对齐到摄像机水平朝向
+                    -ClientRenderUtils.getCameraYRot(ClientRenderUtils.getMainCamera(mc))
+                    )
+            );
+            Shape3D.drawFilledCuboid(currentZoneMatrix, consumer, r, g, b, a,
+                    (float) dimX, (float) dimY, (float) dimZ);
         }
     }
     /**
