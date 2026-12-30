@@ -9,7 +9,6 @@ import dev.xcolorful.cgctactical.core.resource.data.data.throwable.cloud._Effect
 import dev.xcolorful.cgctactical.core.resource.instance.data.ThrowableIndexInstance;
 import dev.xcolorful.cgctactical.core.throwable.projectile.impact.ThrowableProjectileImpactManager;
 import dev.xcolorful.cgctactical.core.util.SendUtils;
-import dev.xcolorful.cgctactical.core.util._ParticleUtils;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.core.util.ParticleUtils;
 import net.minecraft.core.Holder;
@@ -65,7 +64,7 @@ public class CloudImpactManager extends ThrowableProjectileImpactManager {
         String particleOption = cloudData.getParticlesLocation().toString(); {
             @Nullable ParticleOptions particleOptions = ParticleUtils.parseParticle(particleOption);
             if (particleOptions != null) {
-                _ParticleUtils.setCustomParticle(cloud, particleOptions);
+                ParticleUtils.setCustomParticle(cloud, particleOptions);
             } else {
                 CgcTactical.LOGGER.debug("CloudImpactManager: Failed to parse particle {}", particleOption);
             }
