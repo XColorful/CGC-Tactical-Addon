@@ -16,7 +16,7 @@ public class ClientEventHandlers {
         CoreEventHandlers.register(customEventRegister, _LocalAnimHandler.get(), EventType.CLIENT_TICK_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, ExplosionScreenShake.get(), EventType.COMPUTE_CAMERA_ANGLES_EVENT, EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, FlashBlindRenderer.get(),
-                EventType.RENDER_TRANSLUCENT_EVENT, // EventType.SUBMIT_CUSTOM_GEOMETRY_EVENT,
+                EventType.SUBMIT_CUSTOM_GEOMETRY_EVENT,
                 EventPriority.NORMAL, false);
         CoreEventHandlers.register(customEventRegister, FlashBlindRenderer.get(), EventType.RENDER_GUI_EVENT, EventPriority.LOW, false);
     }

@@ -1,5 +1,6 @@
 package dev.xcolorful.cgctactical.client.renderer.victim;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.xcolorful.cgctactical.client.config.RenderConfig;
@@ -21,7 +22,7 @@ import dev.xcolorful.customgun.core.util.ColorUtils;
 import dev.xcolorful.customgun.core.util.Mth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -62,15 +63,15 @@ public class FlashBlindRenderer  implements IEventHandler {
 
     private void onAfterTranslucent(IRenderLevelStageEvent event) {
         // [1.20.1, 26.2)
-        this.renderFlashBlind(event);
+//        this.renderFlashBlind(event);
         // [26.2, )
-//        onReceiveWrongEvent(event.getType());
+        onReceiveWrongEvent(event.getType());
     }
     private void onSubmitCustomGeometry(ISubmitCustomGeometryEvent event) {
         // [1.20.1, 26.2)
-        onReceiveWrongEvent(event.getType());
+//        onReceiveWrongEvent(event.getType());
         // [26.2, )
-//        this.renderFlashBlind(event);
+        this.renderFlashBlind(event);
     }
     private void onRenderGui(IRenderGuiEvent event) {
         renderFlashBlindGui(event);
@@ -129,7 +130,7 @@ public class FlashBlindRenderer  implements IEventHandler {
     /**
      * 渲染闪光效果
      */
-    private void renderFlashBlind(IRenderLevelStageEvent event) { // [26.2, ) ISubmitCustomGeometryEvent event
+    private void renderFlashBlind(ISubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
         int blindDuration = getBlindDuration(mc);
         if (blindDuration <= 0) return;
@@ -146,12 +147,13 @@ public class FlashBlindRenderer  implements IEventHandler {
         double dimY = FLASH_CUBE_DIMENSION;
         double dimZ = FLASH_CUBE_DIMENSION;
 
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        VertexConsumer currentConsumer = bufferSource.getBuffer(
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
+        PoseStack poseStack = event.getPoseStack();
+        collector.submitCustomGeometry(poseStack,
                 a < 0.999F
                         ? ClientRenderRegistry.CustomRenderType.SolidTranslucentColor
                         : ClientRenderRegistry.CustomRenderType.SolidOpaqueColor
-        ); {
+                , (pose, currentConsumer) -> {
 
             // 对光影没用，对原版云有用
             consumer = currentConsumer;
@@ -166,6 +168,7 @@ public class FlashBlindRenderer  implements IEventHandler {
             Shape3D.drawFilledCuboid(currentZoneMatrix, consumer, r, g, b, a,
                     (float) dimX, (float) dimY, (float) dimZ);
         }
+        );
     }
     /**
      * 是否根据当前窗口等比缩放材质
