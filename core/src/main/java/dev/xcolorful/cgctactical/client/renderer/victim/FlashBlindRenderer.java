@@ -87,6 +87,8 @@ public class FlashBlindRenderer  implements IEventHandler {
                 localPlayer.getEffect(ModEffects.BLIND.get());
         if (blindEffect == null) return 0;
 
+        // 无限时长 getDuration() 为 -1，按最大值保持不透明
+        if (blindEffect.isInfiniteDuration()) return Integer.MAX_VALUE;
         return blindEffect.getDuration();
     }
     /**
