@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.xcolorful.cgctactical.client.config.RenderConfig;
 import dev.xcolorful.cgctactical.core.api.minecraft.texture.CustomTexture;
 import dev.xcolorful.cgctactical.core.init.registry.ModEffects;
+import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.event.IRenderGuiEvent;
 import dev.xcolorful.customgun.client.api.event.IRenderLevelStageEvent;
 import dev.xcolorful.customgun.client.api.event.ISubmitCustomGeometryEvent;
@@ -83,8 +84,10 @@ public class FlashBlindRenderer  implements IEventHandler {
         @Nullable LocalPlayer localPlayer = mc.player;
         if (localPlayer == null) return 0;
 
-        @Nullable MobEffectInstance blindEffect =
-                localPlayer.getEffect(ModEffects.BLIND.get());
+        @Nullable var blindEffectType = CustomGun.getMcRegistry().getMobEffect_orHolder(ModEffects.BLIND.getRegistryName());
+        if (blindEffectType == null) return 0;
+
+        @Nullable MobEffectInstance blindEffect = localPlayer.getEffect(blindEffectType);
         if (blindEffect == null) return 0;
 
         // 无限时长 getDuration() 为 -1，按最大值保持不透明
